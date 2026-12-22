@@ -175,8 +175,8 @@
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
     th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
     td { padding: 8px 10px; border-top: 1px solid var(--bg); vertical-align: middle; }
-    td input[type="number"] { width: 120px; text-align: right; }
-    td input[type="text"] { width: 100%; min-width: 170px; }
+    td input[type="number"], td input.num-input { width: 120px; text-align: right; }
+    td input[type="text"]:not(.num-input) { width: 100%; min-width: 170px; }
     .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     .subtotal-row td {
       background: var(--bg);
@@ -305,21 +305,21 @@
         <span class="label">Diésel ($/gal)</span>
         <div class="price-input-wrap">
           <span>$</span>
-          <input type="number" id="precio-diesel" step="0.001" value="1.80" disabled oninput="calcularTodo()">
+          <input type="text" inputmode="decimal" class="num-input" id="precio-diesel" value="1.80" disabled oninput="calcularTodo()">
         </div>
       </div>
       <div class="price-card ecopais">
         <span class="label">Ecopaís ($/gal)</span>
         <div class="price-input-wrap">
           <span>$</span>
-          <input type="number" id="precio-ecopais" step="0.001" value="2.75" disabled oninput="calcularTodo()">
+          <input type="text" inputmode="decimal" class="num-input" id="precio-ecopais" value="2.75" disabled oninput="calcularTodo()">
         </div>
       </div>
       <div class="price-card super">
         <span class="label">Súper ($/gal)</span>
         <div class="price-input-wrap">
           <span>$</span>
-          <input type="number" id="precio-super" step="0.001" value="3.50" disabled oninput="calcularTodo()">
+          <input type="text" inputmode="decimal" class="num-input" id="precio-super" value="3.50" disabled oninput="calcularTodo()">
         </div>
       </div>
     </div>
@@ -392,19 +392,19 @@
             <tr>
               <td><strong>Tarjetas</strong></td>
               <td style="text-align:right">
-                <input type="number" min="0" step="1" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
+                <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
               </td>
               <td style="text-align:right">
-                <input type="number" step="0.01" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
+                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
               </td>
             </tr>
             <tr>
               <td><strong>Transferencias</strong></td>
               <td style="text-align:right">
-                <input type="number" min="0" step="1" placeholder="0" id="tt-transf-cant" oninput="onTTInput()">
+                <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-transf-cant" oninput="onTTInput()">
               </td>
               <td style="text-align:right">
-                <input type="number" step="0.01" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()">
+                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()">
               </td>
             </tr>
             <tr class="subtotal-row">
@@ -562,6 +562,14 @@
   let facturado = { diesel: '', ecopais: '', super: '' };
   let ventasPorProducto = { diesel: 0, ecopais: 0, super: 0 };
 
+  // Permite escribir punto o coma libremente y calcula sin borrar el campo
+  function parseNum(val) {
+    if (val === null || val === undefined) return 0;
+    const limpio = String(val).trim().replace(',', '.');
+    const num = parseFloat(limpio);
+    return isNaN(num) ? 0 : num;
+  }
+
   function setSyncBadge(estado, texto) {
     const el = document.getElementById('sync-status');
     el.className = 'sync-badge ' + (estado || '');
@@ -618,8 +626,8 @@
         filas += `
           <tr id="row-${prod.id}-${i}">
             <td><strong>${prod.nombre} #${i}</strong></td>
-            <td><input type="number" step="0.001" placeholder="0.000" id="ant-${prod.id}-${i}" oninput="calcularTodo()"></td>
-            <td><input type="number" step="0.001" placeholder="0.000" id="act-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td><input type="text" inputmode="decimal" class="num-input" placeholder="0.000" id="ant-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td><input type="text" inputmode="decimal" class="num-input" placeholder="0.000" id="act-${prod.id}-${i}" oninput="calcularTodo()"></td>
             <td class="num" id="gal-${prod.id}-${i}">0.000</td>
             <td class="num" id="usd-${prod.id}-${i}">$0.00</td>
           </tr>
@@ -681,7 +689,7 @@
           </div>
           <div class="billing-row">
             <label for="input-fac-${prod.id}">(-) Ya facturado ($):</label>
-            <input type="number" step="0.01" placeholder="0.00" id="input-fac-${prod.id}" oninput="onFacturadoInput('${prod.id}', this.value)">
+            <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="input-fac-${prod.id}" oninput="onFacturadoInput('${prod.id}', this.value)">
           </div>
           <div class="billing-row total">
             <span>Falta por facturar:</span>
@@ -719,7 +727,7 @@
     let totalGenUsd = 0;
 
     CONFIG.forEach(prod => {
-      const precio = parseFloat(document.getElementById(`precio-${prod.id}`).value) || 0;
+      const precio = parseNum(document.getElementById(`precio-${prod.id}`).value);
       document.getElementById(`badge-price-${prod.id}`).textContent = `Precio: $${precio.toFixed(3)}`;
 
       let subGal = 0;
@@ -730,13 +738,13 @@
         const actVal = document.getElementById(`act-${prod.id}-${i}`).value;
         const row = document.getElementById(`row-${prod.id}-${i}`);
 
-        const ant = parseFloat(antVal) || 0;
-        const act = parseFloat(actVal) || 0;
+        const ant = parseNum(antVal);
+        const act = parseNum(actVal);
 
         let gal = 0;
-        if (actVal !== '' && antVal !== '') gal = act - ant;
+        if (actVal.trim() !== '' && antVal.trim() !== '') gal = act - ant;
 
-        if (actVal !== '' && antVal !== '' && gal < 0) row.classList.add('error-row');
+        if (actVal.trim() !== '' && antVal.trim() !== '' && gal < 0) row.classList.add('error-row');
         else row.classList.remove('error-row');
 
         const galMostrar = gal > 0 ? gal : 0;
@@ -819,13 +827,13 @@
     const item = cajaData.creditos[i];
     if (!item) return;
     const esGal = (item.modo || 'usd') === 'gal';
-    const dVal = parseFloat(item.diesel) || 0;
-    const eVal = parseFloat(item.ecopais) || 0;
-    const sVal = parseFloat(item.super) || 0;
+    const dVal = parseNum(item.diesel);
+    const eVal = parseNum(item.ecopais);
+    const sVal = parseNum(item.super);
 
-    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
-    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
-    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+    const pD = parseNum(document.getElementById('precio-diesel').value);
+    const pE = parseNum(document.getElementById('precio-ecopais').value);
+    const pS = parseNum(document.getElementById('precio-super').value);
 
     const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
     const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -851,20 +859,19 @@
       return;
     }
 
-    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
-    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
-    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+    const pD = parseNum(document.getElementById('precio-diesel').value);
+    const pE = parseNum(document.getElementById('precio-ecopais').value);
+    const pS = parseNum(document.getElementById('precio-super').value);
 
     tbody.innerHTML = items.map((item, i) => {
       if (seccion === 'creditos') {
         const modo = item.modo || 'usd';
         const esGal = modo === 'gal';
-        const step = esGal ? '0.001' : '0.01';
         const ph = esGal ? '0.000 gal' : '0.00';
 
-        const dVal = parseFloat(item.diesel) || 0;
-        const eVal = parseFloat(item.ecopais) || 0;
-        const sVal = parseFloat(item.super) || 0;
+        const dVal = parseNum(item.diesel);
+        const eVal = parseNum(item.ecopais);
+        const sVal = parseNum(item.super);
 
         const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
         const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -878,9 +885,9 @@
                 <option value="gal" ${esGal ? 'selected' : ''}>gal</option>
               </select>
             </td>
-            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.diesel || ''}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})"></td>
-            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.ecopais || ''}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})"></td>
-            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.super || ''}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})"></td>
             <td class="num" id="cred-total-fila-${i}">
               ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}
               $${totalUsd.toFixed(2)}
@@ -892,14 +899,14 @@
         return `
           <tr>
             <td><input type="text" ${dis} placeholder="Banco / Nro. papeleta" value="${escapar(item.detalle)}" oninput="actualizarCampo('depositos',${i},'detalle',this.value)"></td>
-            <td style="text-align:right"><input type="number" step="0.01" ${dis} placeholder="0.00" value="${item.valor}" oninput="actualizarCampo('depositos',${i},'valor',this.value)"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('depositos',${i},'valor',this.value)"></td>
             <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('depositos',${i})">✕</button></td>
           </tr>`;
       }
       return `
         <tr>
           <td><input type="text" ${dis} placeholder="Ej: Cuenta por cobrar / cruce / motivo" value="${escapar(item.motivo)}" oninput="actualizarCampo('otros',${i},'motivo',this.value)"></td>
-          <td style="text-align:right"><input type="number" step="0.01" ${dis} placeholder="0.00" value="${item.valor}" oninput="actualizarCampo('otros',${i},'valor',this.value)"></td>
+          <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('otros',${i},'valor',this.value)"></td>
           <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('otros',${i})">✕</button></td>
         </tr>`;
     }).join('');
@@ -910,18 +917,18 @@
   }
 
   function calcularCajaYFacturacion() {
-    const sum = arr => arr.reduce((acc, x) => acc + (parseFloat(x.valor) || 0), 0);
+    const sum = arr => arr.reduce((acc, x) => acc + parseNum(x.valor), 0);
 
-    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
-    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
-    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+    const pD = parseNum(document.getElementById('precio-diesel').value);
+    const pE = parseNum(document.getElementById('precio-ecopais').value);
+    const pS = parseNum(document.getElementById('precio-super').value);
 
     const credPorProd = { diesel: 0, ecopais: 0, super: 0 };
     cajaData.creditos.forEach(c => {
       const esGal = (c.modo || 'usd') === 'gal';
-      const d = parseFloat(c.diesel) || 0;
-      const e = parseFloat(c.ecopais) || 0;
-      const s = parseFloat(c.super) || 0;
+      const d = parseNum(c.diesel);
+      const e = parseNum(c.ecopais);
+      const s = parseNum(c.super);
       credPorProd.diesel += esGal ? d * pD : d;
       credPorProd.ecopais += esGal ? e * pE : e;
       credPorProd.super += esGal ? s * pS : s;
@@ -929,7 +936,7 @@
     const totCreditos = credPorProd.diesel + credPorProd.ecopais + credPorProd.super;
 
     const ttCantTotal = (parseInt(ttData.tarjCant) || 0) + (parseInt(ttData.transfCant) || 0);
-    const totTarjetas = (parseFloat(ttData.tarjValor) || 0) + (parseFloat(ttData.transfValor) || 0);
+    const totTarjetas = parseNum(ttData.tarjValor) + parseNum(ttData.transfValor);
     const totDepositos = sum(cajaData.depositos);
     const totOtros = sum(cajaData.otros);
 
@@ -969,7 +976,7 @@
       const venta = ventasPorProducto[prod.id] || 0;
       const credProd = credPorProd[prod.id] || 0;
       const neto = venta - credProd;
-      const yaFac = parseFloat(facturado[prod.id]) || 0;
+      const yaFac = parseNum(facturado[prod.id]);
       const falta = neto - yaFac;
 
       document.getElementById(`fac-venta-${prod.id}`).textContent = `$${venta.toFixed(2)}`;
@@ -1006,7 +1013,7 @@
       for (let i = 1; i <= prod.cantidad; i++) {
         const actInput = document.getElementById(`act-${prod.id}-${i}`);
         const antInput = document.getElementById(`ant-${prod.id}-${i}`);
-        if (actInput.value !== '') {
+        if (actInput.value.trim() !== '') {
           antInput.value = actInput.value;
           actInput.value = '';
         }
