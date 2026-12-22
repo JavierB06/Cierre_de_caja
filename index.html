@@ -38,6 +38,19 @@
       margin-bottom: 16px;
     }
     header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .sync-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .sync-badge.ok { background: #dcfce7; color: #15803d; }
+    .sync-badge.saving { background: #fef3c7; color: #b45309; }
+    .sync-badge.err { background: #fee2e2; color: #b91c1c; }
+
     .date-box { display: flex; align-items: center; gap: 10px; }
     input[type="date"], input[type="number"], input[type="text"], select {
       padding: 8px 10px;
@@ -246,7 +259,7 @@
 
     @media print {
       body { background: #fff; padding: 0; }
-      .toolbar, .tabs, .no-print, .section-actions button { display: none !important; }
+      .toolbar, .tabs, .no-print, .section-actions button, .sync-badge { display: none !important; }
       .fuel-section, header, .billing-card { box-shadow: none; border: 1px solid #cbd5e1; }
       input, select { border: none !important; background: transparent !important; padding: 2px !important; }
     }
@@ -259,9 +272,12 @@
     <div>
       <h1>⛽ Cuadre de Lecturas y Caja</h1>
     </div>
-    <div class="date-box">
-      <label for="fecha"><strong>Fecha:</strong></label>
-      <input type="date" id="fecha" onchange="guardarDatos(false)">
+    <div class="header-right">
+      <span id="sync-status" class="sync-badge">⏳ Conectando...</span>
+      <div class="date-box">
+        <label for="fecha"><strong>Fecha:</strong></label>
+        <input type="date" id="fecha" onchange="guardarDatos(false)">
+      </div>
     </div>
   </header>
 
@@ -494,7 +510,24 @@
 
 <div id="toast">Guardado correctamente</div>
 
-<script>
+<!-- Lógica principal + Firebase Firestore en vivo -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBkFKzfzClzlf5IZTiwTtpwAUGGGFJCCJE",
+    authDomain: "cierre-de-caja-ea028.firebaseapp.com",
+    projectId: "cierre-de-caja-ea028",
+    storageBucket: "cierre-de-caja-ea028.firebasestorage.app",
+    messagingSenderId: "859976695663",
+    appId: "1:859976695663:web:ceef412864136cec01b29a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const docRef = doc(db, "gasolinera", "estado_actual");
+
   const CONFIG = [
     { id: 'diesel',  nombre: 'Diésel',  cantidad: 4 },
     { id: 'ecopais', nombre: 'Ecopaís', cantidad: 2 },
@@ -503,15 +536,15 @@
 
   const STORAGE_KEY = 'cuadre_gasolinera_v2';
   let editandoPrecios = false;
+  let aplicandoRemoto = false;
+  let syncTimer = null;
 
-  // Estado de listas del Cierre de Caja
   let cajaData = {
-    creditos: [],   // { institucion, modo: 'usd'|'gal', diesel, ecopais, super }
-    depositos: [],  // { detalle, valor }
-    otros: []       // { motivo, valor }
+    creditos: [],
+    depositos: [],
+    otros: []
   };
 
-  // Estado fijo de Tarjetas y Transferencias
   let ttData = {
     tarjCant: '',
     tarjValor: '',
@@ -528,21 +561,47 @@
   let facturado = { diesel: '', ecopais: '', super: '' };
   let ventasPorProducto = { diesel: 0, ecopais: 0, super: 0 };
 
-  function cambiarTab(tabId, btn) {
+  function setSyncBadge(estado, texto) {
+    const el = document.getElementById('sync-status');
+    el.className = 'sync-badge ' + (estado || '');
+    el.textContent = texto;
+  }
+
+  window.cambiarTab = function(tabId, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
-  }
+  };
 
   function init() {
     document.getElementById('fecha').valueAsDate = new Date();
     construirTablas();
     construirTarjetasFacturacion();
-    cargarDatos();
+    cargarLocal();
     renderTodasListas();
     cargarTTInputs();
-    calcularTodo();
+    calcularTodo(false);
+    conectarFirebaseEnVivo();
+  }
+
+  function conectarFirebaseEnVivo() {
+    onSnapshot(docRef, (snap) => {
+      if (snap.exists()) {
+        aplicandoRemoto = true;
+        aplicarDatos(snap.data());
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snap.data()));
+        aplicandoRemoto = false;
+        setSyncBadge('ok', '☁️ Sincronizado en vivo');
+      } else {
+        // Si es la primera vez, sube los datos locales actuales a la nube
+        setSyncBadge('ok', '☁️ Conectado (primera carga)');
+        guardarDatos(false);
+      }
+    }, (error) => {
+      console.error('Error Firebase:', error);
+      setSyncBadge('err', '⚠️ Sin conexión (modo local)');
+    });
   }
 
   function construirTablas() {
@@ -629,20 +688,20 @@
     });
   }
 
-  function onFacturadoInput(prodId, val) {
+  window.onFacturadoInput = function(prodId, val) {
     facturado[prodId] = val;
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
-  function onTTInput() {
+  window.onTTInput = function() {
     ttData.tarjCant = document.getElementById('tt-tarj-cant').value;
     ttData.tarjValor = document.getElementById('tt-tarj-valor').value;
     ttData.transfCant = document.getElementById('tt-transf-cant').value;
     ttData.transfValor = document.getElementById('tt-transf-valor').value;
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
   function cargarTTInputs() {
     document.getElementById('tt-tarj-cant').value = ttData.tarjCant || '';
@@ -651,7 +710,7 @@
     document.getElementById('tt-transf-valor').value = ttData.transfValor || '';
   }
 
-  function calcularTodo() {
+  window.calcularTodo = function(guardar = true) {
     let totalGenGal = 0;
     let totalGenUsd = 0;
 
@@ -697,14 +756,12 @@
     document.getElementById('total-general-gal').textContent = `${totalGenGal.toFixed(3)} gal`;
     document.getElementById('total-general-usd').textContent = `$${totalGenUsd.toFixed(2)}`;
 
-    // Recalcular totales visibles de créditos en caso de cambio de precio
-    cajaData.creditos.forEach((_, idx) => actualizarTotalFila(idx));
+    cajaData.creditos.forEach((_, idx) => window.actualizarTotalFila(idx));
     calcularCajaYFacturacion();
-    guardarDatos(false);
-  }
+    if (guardar) guardarDatos(false);
+  };
 
-  /* ---- Gestión de listas de Caja ---- */
-  function toggleLock(seccion) {
+  window.toggleLock = function(seccion) {
     locks[seccion] = !locks[seccion];
     const btn = document.getElementById(`btn-lock-${seccion}`);
     if (seccion === 'creditos') {
@@ -716,15 +773,14 @@
     }
     renderLista(seccion);
     guardarDatos(false);
-  }
+  };
 
-  function agregarFila(seccion) {
+  window.agregarFila = function(seccion) {
     if (locks[seccion]) {
       mostrarAviso('Desbloquea la sección primero para agregar');
       return;
     }
     if (seccion === 'creditos') {
-      // Opción predeterminada: Dólares ('usd')
       cajaData.creditos.push({ institucion: '', modo: 'usd', diesel: '', ecopais: '', super: '' });
     }
     if (seccion === 'depositos') cajaData.depositos.push({ detalle: '', valor: '' });
@@ -732,30 +788,30 @@
     renderLista(seccion);
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
-  function eliminarFila(seccion, idx) {
+  window.eliminarFila = function(seccion, idx) {
     if (locks[seccion]) return;
     cajaData[seccion].splice(idx, 1);
     renderLista(seccion);
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
-  function actualizarCampo(seccion, idx, campo, valor) {
+  window.actualizarCampo = function(seccion, idx, campo, valor) {
     cajaData[seccion][idx][campo] = valor;
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
-  function cambiarModoCredito(i, nuevoModo) {
+  window.cambiarModoCredito = function(i, nuevoModo) {
     cajaData.creditos[i].modo = nuevoModo;
     renderLista('creditos');
     calcularCajaYFacturacion();
     guardarDatos(false);
-  }
+  };
 
-  function actualizarTotalFila(i) {
+  window.actualizarTotalFila = function(i) {
     const item = cajaData.creditos[i];
     if (!item) return;
     const esGal = (item.modo || 'usd') === 'gal';
@@ -774,7 +830,7 @@
     if (el) {
       el.innerHTML = `${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}$${totalUsd.toFixed(2)}`;
     }
-  }
+  };
 
   function renderTodasListas() {
     ['creditos', 'depositos', 'otros'].forEach(renderLista);
@@ -809,7 +865,6 @@
         const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
         const totalGal = esGal ? (dVal + eVal + sVal) : 0;
 
-        // Solo institución, modo y botón eliminar se bloquean; Diésel, Ecopaís y Súper SIEMPRE editables
         return `
           <tr>
             <td><input type="text" ${dis} placeholder="Ej: Municipio / Policía" value="${escapar(item.institucion)}" oninput="actualizarCampo('creditos',${i},'institucion',this.value)"></td>
@@ -904,7 +959,6 @@
       lblDif.textContent = 'Sobrante en Justificación';
     }
 
-    // Cálculo de Cuadre de Facturación por producto
     let facTotalNeto = 0, facTotalHecho = 0, facTotalFalta = 0;
 
     CONFIG.forEach(prod => {
@@ -931,7 +985,7 @@
     document.getElementById('fac-total-falta').textContent = `$${facTotalFalta.toFixed(2)}`;
   }
 
-  function togglePrecios() {
+  window.togglePrecios = function() {
     editandoPrecios = !editandoPrecios;
     const btn = document.getElementById('btnTogglePrecios');
     CONFIG.forEach(prod => {
@@ -940,9 +994,9 @@
     btn.textContent = editandoPrecios ? '🔒 Bloquear Precios' : '✏️ Editar Precios';
     mostrarAviso(editandoPrecios ? 'Precios desbloqueados para editar' : 'Precios bloqueados y guardados');
     if (!editandoPrecios) guardarDatos(false);
-  }
+  };
 
-  function pasarDiaSiguiente() {
+  window.pasarDiaSiguiente = function() {
     if (!confirm('¿Pasar las lecturas ACTUALES a ANTERIORES para iniciar un nuevo día?')) return;
     CONFIG.forEach(prod => {
       for (let i = 1; i <= prod.cantidad; i++) {
@@ -956,9 +1010,9 @@
     });
     calcularTodo();
     mostrarAviso('Lecturas movidas al nuevo día');
-  }
+  };
 
-  function limpiarLecturas() {
+  window.limpiarLecturas = function() {
     if (!confirm('¿Borrar todas las lecturas actuales?')) return;
     CONFIG.forEach(prod => {
       for (let i = 1; i <= prod.cantidad; i++) {
@@ -967,9 +1021,9 @@
     });
     calcularTodo();
     mostrarAviso('Lecturas actuales limpiadas');
-  }
+  };
 
-  function guardarDatos(notificar) {
+  function construirPayload() {
     const data = {
       fecha: document.getElementById('fecha').value,
       precios: {},
@@ -977,7 +1031,8 @@
       caja: cajaData,
       tt: ttData,
       locks,
-      facturado
+      facturado,
+      updatedAt: Date.now()
     };
     CONFIG.forEach(prod => {
       data.precios[prod.id] = document.getElementById(`precio-${prod.id}`).value;
@@ -989,15 +1044,41 @@
         });
       }
     });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    if (notificar) mostrarAviso('Datos guardados en este navegador');
+    return data;
   }
 
-  function cargarDatos() {
+  window.guardarDatos = function(notificar) {
+    if (aplicandoRemoto) return;
+    const data = construirPayload();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    clearTimeout(syncTimer);
+    setSyncBadge('saving', '⏳ Guardando en la nube...');
+    syncTimer = setTimeout(async () => {
+      try {
+        await setDoc(docRef, data);
+        setSyncBadge('ok', '☁️ Sincronizado en vivo');
+        if (notificar) mostrarAviso('Guardado y sincronizado en la nube');
+      } catch (e) {
+        console.error('Error al guardar en Firebase:', e);
+        setSyncBadge('err', '⚠️ Error al sincronizar');
+        if (notificar) mostrarAviso('Guardado solo en este navegador');
+      }
+    }, 350);
+  };
+
+  function cargarLocal() {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cuadre_gasolinera_v1');
     if (!raw) return;
-    const data = JSON.parse(raw);
+    try {
+      aplicarDatos(JSON.parse(raw));
+    } catch (e) {
+      console.error('Error leyendo respaldo local:', e);
+    }
+  }
 
+  function aplicarDatos(data) {
+    if (!data) return;
     if (data.fecha) document.getElementById('fecha').value = data.fecha;
     CONFIG.forEach(prod => {
       if (data.precios && data.precios[prod.id] !== undefined) {
@@ -1039,9 +1120,9 @@
     if (data.tt) ttData = data.tt;
     if (data.locks) {
       locks = { ...locks, ...data.locks };
-      if (locks.creditos) document.getElementById('btn-lock-creditos').textContent = '✏️ Editar Instituciones';
-      if (locks.depositos) document.getElementById('btn-lock-depositos').textContent = '✏️ Editar';
-      if (locks.otros) document.getElementById('btn-lock-otros').textContent = '✏️ Editar';
+      document.getElementById('btn-lock-creditos').textContent = locks.creditos ? '✏️ Editar Instituciones' : '🔒 Bloquear Instituciones';
+      document.getElementById('btn-lock-depositos').textContent = locks.depositos ? '✏️ Editar' : '🔒 Bloquear';
+      document.getElementById('btn-lock-otros').textContent = locks.otros ? '✏️ Editar' : '🔒 Bloquear';
     }
     if (data.facturado) {
       facturado = data.facturado;
@@ -1050,6 +1131,10 @@
         if (el) el.value = facturado[prod.id] || '';
       });
     }
+
+    renderTodasListas();
+    cargarTTInputs();
+    calcularTodo(false);
   }
 
   function mostrarAviso(msg) {
