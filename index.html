@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cuadre de Lecturas - Gasolinera</title>
+  <title>Cuadre de Lecturas y Caja - Gasolinera</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -22,12 +22,12 @@
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     /* Encabezado */
     header {
       background: var(--card);
-      padding: 20px 24px;
+      padding: 18px 24px;
       border-radius: 16px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.04);
       display: flex;
@@ -35,20 +35,50 @@
       justify-content: space-between;
       align-items: center;
       gap: 15px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
-    header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
     .date-box { display: flex; align-items: center; gap: 10px; }
-    input[type="date"], input[type="number"] {
-      padding: 8px 12px;
+    input[type="date"], input[type="number"], input[type="text"], select {
+      padding: 8px 10px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
       transition: 0.2s;
+      background: #fff;
     }
-    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    input:disabled, select:disabled { background: #f1f5f9; color: #334155; font-weight: 600; cursor: not-allowed; }
+
+    /* Pestañas de navegación */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 160px;
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: var(--bg); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     /* Barra de botones rápidos */
     .toolbar {
@@ -59,9 +89,9 @@
     }
     .btn {
       border: none;
-      padding: 10px 16px;
+      padding: 10px 15px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -69,6 +99,7 @@
       gap: 6px;
       transition: 0.2s;
     }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
     .btn:hover { transform: translateY(-1px); opacity: 0.95; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-edit { background: #e0f2fe; color: #0369a1; }
@@ -100,7 +131,7 @@
     .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; }
     .price-card input { width: 85px; font-weight: 700; text-align: right; background: #fff; }
 
-    /* Secciones de surtidores */
+    /* Secciones */
     .fuel-section {
       background: var(--card);
       border-radius: 16px;
@@ -110,24 +141,29 @@
     }
     .section-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 2px solid var(--bg);
     }
-    .section-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #fff; }
+    .section-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .section-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge { font-size: 0.78rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #fff; }
     .badge.diesel { background: var(--diesel); }
     .badge.ecopais { background: var(--ecopais); }
     .badge.super { background: var(--super); }
+    .badge.slate { background: #475569; }
 
     /* Tabla */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
     td { padding: 8px 10px; border-top: 1px solid var(--bg); vertical-align: middle; }
-    td input[type="number"] { width: 135px; text-align: right; }
+    td input[type="number"] { width: 120px; text-align: right; }
+    td input[type="text"] { width: 100%; min-width: 170px; }
     .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     .subtotal-row td {
       background: var(--bg);
@@ -135,24 +171,61 @@
       border-top: 2px solid var(--border);
     }
     .error-row input { border-color: #ef4444; background: #fef2f2; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 14px; font-size: 0.9rem; }
 
     /* Resumen Final */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
       margin-top: 10px;
     }
     .summary-card {
       background: var(--primary);
       color: #fff;
-      padding: 20px;
-      border-radius: 16px;
+      padding: 18px;
+      border-radius: 14px;
       text-align: center;
     }
     .summary-card.alt { background: #1e293b; }
-    .summary-card .title { font-size: 0.85rem; opacity: 0.8; text-transform: uppercase; }
-    .summary-card .value { font-size: 1.9rem; font-weight: 800; margin-top: 6px; }
+    .summary-card.green { background: #059669; }
+    .summary-card.amber { background: #d97706; }
+    .summary-card.red { background: #dc2626; }
+    .summary-card .title { font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.3px; }
+    .summary-card .value { font-size: 1.65rem; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+    /* Tarjetas de Facturación */
+    .billing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .billing-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      border-top: 5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .billing-card.diesel { border-top-color: var(--diesel); }
+    .billing-card.ecopais { border-top-color: var(--ecopais); }
+    .billing-card.super { border-top-color: var(--super); }
+    .billing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.94rem;
+    }
+    .billing-row.total {
+      border-bottom: none;
+      margin-top: 8px;
+      padding-top: 12px;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+    .billing-row input { width: 120px; text-align: right; font-weight: 700; }
 
     /* Aviso de guardado */
     #toast {
@@ -167,14 +240,15 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s;
+      z-index: 100;
     }
     #toast.show { opacity: 1; }
 
     @media print {
       body { background: #fff; padding: 0; }
-      .toolbar, .no-print { display: none !important; }
-      .fuel-section, header { box-shadow: none; border: 1px solid #cbd5e1; }
-      input { border: none !important; background: transparent !important; padding: 2px !important; }
+      .toolbar, .tabs, .no-print, .section-actions button { display: none !important; }
+      .fuel-section, header, .billing-card { box-shadow: none; border: 1px solid #cbd5e1; }
+      input, select { border: none !important; background: transparent !important; padding: 2px !important; }
     }
   </style>
 </head>
@@ -183,60 +257,237 @@
 <div class="container">
   <header>
     <div>
-      <h1>⛽ Cuadre de Lecturas</h1>
+      <h1>⛽ Cuadre de Lecturas y Caja</h1>
     </div>
     <div class="date-box">
       <label for="fecha"><strong>Fecha:</strong></label>
-      <input type="date" id="fecha">
+      <input type="date" id="fecha" onchange="guardarDatos(false)">
     </div>
   </header>
 
-  <!-- Botones de acción rápida -->
-  <div class="toolbar no-print">
-    <button class="btn btn-edit" id="btnTogglePrecios" onclick="togglePrecios()">✏️ Editar Precios</button>
-    <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
-    <button class="btn btn-warning" onclick="pasarDiaSiguiente()">🔄 Pasar Actuales → Anteriores</button>
-    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
-    <button class="btn btn-danger" onclick="limpiarLecturas()">🗑️ Limpiar Actuales</button>
+  <!-- Navegación por 3 pestañas -->
+  <nav class="tabs no-print">
+    <button class="tab-btn active" onclick="cambiarTab('tab-lecturas', this)">⛽ 1. Lecturas</button>
+    <button class="tab-btn" onclick="cambiarTab('tab-caja', this)">💵 2. Cierre de Caja</button>
+    <button class="tab-btn" onclick="cambiarTab('tab-facturacion', this)">🧾 3. Cuadre de Facturación</button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 1: LECTURAS DE SURTIDORES                         -->
+  <!-- ========================================================= -->
+  <div id="tab-lecturas" class="tab-panel active">
+    <div class="toolbar no-print">
+      <button class="btn btn-edit" id="btnTogglePrecios" onclick="togglePrecios()">✏️ Editar Precios</button>
+      <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
+      <button class="btn btn-warning" onclick="pasarDiaSiguiente()">🔄 Pasar Actuales → Anteriores</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      <button class="btn btn-danger" onclick="limpiarLecturas()">🗑️ Limpiar Actuales</button>
+    </div>
+
+    <div class="prices-bar">
+      <div class="price-card diesel">
+        <span class="label">Diésel ($/gal)</span>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" id="precio-diesel" step="0.001" value="1.80" disabled oninput="calcularTodo()">
+        </div>
+      </div>
+      <div class="price-card ecopais">
+        <span class="label">Ecopaís ($/gal)</span>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" id="precio-ecopais" step="0.001" value="2.75" disabled oninput="calcularTodo()">
+        </div>
+      </div>
+      <div class="price-card super">
+        <span class="label">Súper ($/gal)</span>
+        <div class="price-input-wrap">
+          <span>$</span>
+          <input type="number" id="precio-super" step="0.001" value="3.50" disabled oninput="calcularTodo()">
+        </div>
+      </div>
+    </div>
+
+    <div id="tablas-combustibles"></div>
+
+    <div class="summary-grid">
+      <div class="summary-card alt">
+        <div class="title">Total Galones Vendidos</div>
+        <div class="value" id="total-general-gal">0.000 gal</div>
+      </div>
+      <div class="summary-card">
+        <div class="title">Total General a Cobrar</div>
+        <div class="value" id="total-general-usd">$0.00</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Precios vigentes -->
-  <div class="prices-bar">
-    <div class="price-card diesel">
-      <span class="label">Diésel ($/gal)</span>
-      <div class="price-input-wrap">
-        <span>$</span>
-        <input type="number" id="precio-diesel" step="0.001" value="1.80" disabled oninput="calcularTodo()">
-      </div>
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 2: CIERRE DE CAJA                                 -->
+  <!-- ========================================================= -->
+  <div id="tab-caja" class="tab-panel">
+    <div class="toolbar no-print">
+      <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
     </div>
-    <div class="price-card ecopais">
-      <span class="label">Ecopaís ($/gal)</span>
-      <div class="price-input-wrap">
-        <span>$</span>
-        <input type="number" id="precio-ecopais" step="0.001" value="2.75" disabled oninput="calcularTodo()">
+
+    <!-- Créditos a Instituciones (Modo $ USD predeterminado / gal opcional) -->
+    <section class="fuel-section">
+      <div class="section-header">
+        <div class="section-title">🏢 Créditos a Instituciones <span class="badge slate" id="badge-creditos">$0.00</span></div>
+        <div class="section-actions no-print">
+          <button class="btn btn-sm btn-edit" id="btn-lock-creditos" onclick="toggleLock('creditos')">🔒 Bloquear Instituciones</button>
+          <button class="btn btn-sm btn-primary" onclick="agregarFila('creditos')">➕ Agregar Institución</button>
+        </div>
       </div>
-    </div>
-    <div class="price-card super">
-      <span class="label">Súper ($/gal)</span>
-      <div class="price-input-wrap">
-        <span>$</span>
-        <input type="number" id="precio-super" step="0.001" value="3.50" disabled oninput="calcularTodo()">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Institución / Cliente</th>
+              <th style="width:95px; text-align:center">Modo</th>
+              <th style="text-align:right; color: var(--diesel);">Diésel</th>
+              <th style="text-align:right; color: var(--ecopais);">Ecopaís</th>
+              <th style="text-align:right; color: var(--super);">Súper</th>
+              <th style="text-align:right">Total ($)</th>
+              <th class="no-print" style="width:60px; text-align:center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-creditos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cobros con Tarjeta y Transferencias (FILAS FIJAS) -->
+    <section class="fuel-section">
+      <div class="section-header">
+        <div class="section-title">💳 Tarjetas y Transferencias <span class="badge slate" id="badge-tarjetas">$0.00</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th style="text-align:right">Nro. / Cantidad</th>
+              <th style="text-align:right">Total ($)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tarjetas</strong></td>
+              <td style="text-align:right">
+                <input type="number" min="0" step="1" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
+              </td>
+              <td style="text-align:right">
+                <input type="number" step="0.01" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Transferencias</strong></td>
+              <td style="text-align:right">
+                <input type="number" min="0" step="1" placeholder="0" id="tt-transf-cant" oninput="onTTInput()">
+              </td>
+              <td style="text-align:right">
+                <input type="number" step="0.01" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()">
+              </td>
+            </tr>
+            <tr class="subtotal-row">
+              <td>Total Tarjetas y Transferencias</td>
+              <td class="num" id="tt-total-cant">0</td>
+              <td class="num" id="tt-total-valor">$0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Depósitos al Banco -->
+    <section class="fuel-section">
+      <div class="section-header">
+        <div class="section-title">🏦 Depósitos al Banco <span class="badge slate" id="badge-depositos">$0.00</span></div>
+        <div class="section-actions no-print">
+          <button class="btn btn-sm btn-edit" id="btn-lock-depositos" onclick="toggleLock('depositos')">🔒 Bloquear</button>
+          <button class="btn btn-sm btn-primary" onclick="agregarFila('depositos')">➕ Agregar Depósito</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Banco / Nro. Papeleta</th>
+              <th style="text-align:right">Valor ($)</th>
+              <th class="no-print" style="width:70px; text-align:center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-depositos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Otros cobros / Cuentas por cobrar / Cruces -->
+    <section class="fuel-section">
+      <div class="section-header">
+        <div class="section-title">📝 Otros Cobros / Cuentas por Cobrar / Cruces <span class="badge slate" id="badge-otros">$0.00</span></div>
+        <div class="section-actions no-print">
+          <button class="btn btn-sm btn-edit" id="btn-lock-otros" onclick="toggleLock('otros')">🔒 Bloquear</button>
+          <button class="btn btn-sm btn-primary" onclick="agregarFila('otros')">➕ Agregar Detalle</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Motivo / Detalle</th>
+              <th style="text-align:right">Valor ($)</th>
+              <th class="no-print" style="width:70px; text-align:center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-otros"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Resumen de Cierre de Caja -->
+    <div class="summary-grid">
+      <div class="summary-card alt">
+        <div class="title">Total Venta (Lecturas)</div>
+        <div class="value" id="caja-venta-total">$0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="title">Total Justificado</div>
+        <div class="value" id="caja-justificado-total">$0.00</div>
+      </div>
+      <div class="summary-card amber" id="card-diferencia">
+        <div class="title" id="lbl-diferencia">Efectivo / Falta Justificar</div>
+        <div class="value" id="caja-diferencia">$0.00</div>
       </div>
     </div>
   </div>
 
-  <!-- Contenedor dinámico de tablas -->
-  <div id="tablas-combustibles"></div>
-
-  <!-- Resumen Total General -->
-  <div class="summary-grid">
-    <div class="summary-card alt">
-      <div class="title">Total Galones Vendidos</div>
-      <div class="value" id="total-general-gal">0.000 gal</div>
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 3: CUADRE DE FACTURACIÓN                          -->
+  <!-- ========================================================= -->
+  <div id="tab-facturacion" class="tab-panel">
+    <div class="toolbar no-print">
+      <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
     </div>
-    <div class="summary-card">
-      <div class="title">Total General a Cobrar</div>
-      <div class="value" id="total-general-usd">$0.00</div>
+
+    <div class="billing-grid" id="billing-cards"></div>
+
+    <div class="summary-grid" style="margin-top: 20px;">
+      <div class="summary-card alt">
+        <div class="title">Total Venta - Créditos</div>
+        <div class="value" id="fac-total-neto">$0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="title">Total Ya Facturado</div>
+        <div class="value" id="fac-total-hecho">$0.00</div>
+      </div>
+      <div class="summary-card amber">
+        <div class="title">Total Falta Facturar</div>
+        <div class="value" id="fac-total-falta">$0.00</div>
+      </div>
     </div>
   </div>
 </div>
@@ -244,21 +495,53 @@
 <div id="toast">Guardado correctamente</div>
 
 <script>
-  // Configuración exacta de mangueras por producto
   const CONFIG = [
     { id: 'diesel',  nombre: 'Diésel',  cantidad: 4 },
     { id: 'ecopais', nombre: 'Ecopaís', cantidad: 2 },
     { id: 'super',   nombre: 'Súper',   cantidad: 1 }
   ];
 
-  const STORAGE_KEY = 'cuadre_gasolinera_v1';
+  const STORAGE_KEY = 'cuadre_gasolinera_v2';
   let editandoPrecios = false;
 
-  // Inicializar fecha de hoy y construir tablas
+  // Estado de listas del Cierre de Caja
+  let cajaData = {
+    creditos: [],   // { institucion, modo: 'usd'|'gal', diesel, ecopais, super }
+    depositos: [],  // { detalle, valor }
+    otros: []       // { motivo, valor }
+  };
+
+  // Estado fijo de Tarjetas y Transferencias
+  let ttData = {
+    tarjCant: '',
+    tarjValor: '',
+    transfCant: '',
+    transfValor: ''
+  };
+
+  let locks = {
+    creditos: false,
+    depositos: false,
+    otros: false
+  };
+
+  let facturado = { diesel: '', ecopais: '', super: '' };
+  let ventasPorProducto = { diesel: 0, ecopais: 0, super: 0 };
+
+  function cambiarTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
   function init() {
     document.getElementById('fecha').valueAsDate = new Date();
     construirTablas();
+    construirTarjetasFacturacion();
     cargarDatos();
+    renderTodasListas();
+    cargarTTInputs();
     calcularTodo();
   }
 
@@ -284,7 +567,7 @@
         <section class="fuel-section">
           <div class="section-header">
             <div class="section-title">${prod.nombre} <span class="badge ${prod.id}">${prod.cantidad} ${prod.cantidad === 1 ? 'Surtidor' : 'Surtidores'}</span></div>
-            <div class="num" id="badge-price-${prod.id}">Precio: $0.00</div>
+            <div class="num" id="badge-price-${prod.id}">Precio: $0.000</div>
           </div>
           <div class="table-wrap">
             <table>
@@ -312,6 +595,62 @@
     });
   }
 
+  function construirTarjetasFacturacion() {
+    const cont = document.getElementById('billing-cards');
+    cont.innerHTML = '';
+    CONFIG.forEach(prod => {
+      cont.innerHTML += `
+        <div class="billing-card ${prod.id}">
+          <div class="section-title" style="margin-bottom:12px;">
+            ${prod.nombre} <span class="badge ${prod.id}">Facturación</span>
+          </div>
+          <div class="billing-row">
+            <span>Venta según lecturas:</span>
+            <strong id="fac-venta-${prod.id}">$0.00</strong>
+          </div>
+          <div class="billing-row">
+            <span>(-) Créditos ${prod.nombre}:</span>
+            <strong id="fac-cred-${prod.id}">$0.00</strong>
+          </div>
+          <div class="billing-row">
+            <span>Neto a facturar:</span>
+            <strong id="fac-neto-${prod.id}">$0.00</strong>
+          </div>
+          <div class="billing-row">
+            <label for="input-fac-${prod.id}">(-) Ya facturado ($):</label>
+            <input type="number" step="0.01" placeholder="0.00" id="input-fac-${prod.id}" oninput="onFacturadoInput('${prod.id}', this.value)">
+          </div>
+          <div class="billing-row total">
+            <span>Falta por facturar:</span>
+            <span id="fac-falta-${prod.id}">$0.00</span>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function onFacturadoInput(prodId, val) {
+    facturado[prodId] = val;
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function onTTInput() {
+    ttData.tarjCant = document.getElementById('tt-tarj-cant').value;
+    ttData.tarjValor = document.getElementById('tt-tarj-valor').value;
+    ttData.transfCant = document.getElementById('tt-transf-cant').value;
+    ttData.transfValor = document.getElementById('tt-transf-valor').value;
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function cargarTTInputs() {
+    document.getElementById('tt-tarj-cant').value = ttData.tarjCant || '';
+    document.getElementById('tt-tarj-valor').value = ttData.tarjValor || '';
+    document.getElementById('tt-transf-cant').value = ttData.transfCant || '';
+    document.getElementById('tt-transf-valor').value = ttData.transfValor || '';
+  }
+
   function calcularTodo() {
     let totalGenGal = 0;
     let totalGenUsd = 0;
@@ -332,19 +671,13 @@
         const act = parseFloat(actVal) || 0;
 
         let gal = 0;
-        if (actVal !== '' && antVal !== '') {
-          gal = act - ant;
-        }
+        if (actVal !== '' && antVal !== '') gal = act - ant;
 
-        // Resaltar en rojo si la lectura actual es menor a la anterior
-        if (actVal !== '' && antVal !== '' && gal < 0) {
-          row.classList.add('error-row');
-        } else {
-          row.classList.remove('error-row');
-        }
+        if (actVal !== '' && antVal !== '' && gal < 0) row.classList.add('error-row');
+        else row.classList.remove('error-row');
 
-        const usd = gal > 0 ? gal * precio : 0;
         const galMostrar = gal > 0 ? gal : 0;
+        const usd = galMostrar * precio;
 
         document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(3);
         document.getElementById(`usd-${prod.id}-${i}`).textContent = `$${usd.toFixed(2)}`;
@@ -356,6 +689,7 @@
       document.getElementById(`sub-gal-${prod.id}`).textContent = `${subGal.toFixed(3)} gal`;
       document.getElementById(`sub-usd-${prod.id}`).textContent = `$${subUsd.toFixed(2)}`;
 
+      ventasPorProducto[prod.id] = subUsd;
       totalGenGal += subGal;
       totalGenUsd += subUsd;
     });
@@ -363,7 +697,238 @@
     document.getElementById('total-general-gal').textContent = `${totalGenGal.toFixed(3)} gal`;
     document.getElementById('total-general-usd').textContent = `$${totalGenUsd.toFixed(2)}`;
 
+    // Recalcular totales visibles de créditos en caso de cambio de precio
+    cajaData.creditos.forEach((_, idx) => actualizarTotalFila(idx));
+    calcularCajaYFacturacion();
     guardarDatos(false);
+  }
+
+  /* ---- Gestión de listas de Caja ---- */
+  function toggleLock(seccion) {
+    locks[seccion] = !locks[seccion];
+    const btn = document.getElementById(`btn-lock-${seccion}`);
+    if (seccion === 'creditos') {
+      btn.textContent = locks[seccion] ? '✏️ Editar Instituciones' : '🔒 Bloquear Instituciones';
+      mostrarAviso(locks[seccion] ? 'Instituciones bloqueadas (los valores siguen editables)' : 'Instituciones desbloqueadas para editar');
+    } else {
+      btn.textContent = locks[seccion] ? '✏️ Editar' : '🔒 Bloquear';
+      mostrarAviso(locks[seccion] ? 'Sección bloqueada' : 'Sección desbloqueada para editar');
+    }
+    renderLista(seccion);
+    guardarDatos(false);
+  }
+
+  function agregarFila(seccion) {
+    if (locks[seccion]) {
+      mostrarAviso('Desbloquea la sección primero para agregar');
+      return;
+    }
+    if (seccion === 'creditos') {
+      // Opción predeterminada: Dólares ('usd')
+      cajaData.creditos.push({ institucion: '', modo: 'usd', diesel: '', ecopais: '', super: '' });
+    }
+    if (seccion === 'depositos') cajaData.depositos.push({ detalle: '', valor: '' });
+    if (seccion === 'otros') cajaData.otros.push({ motivo: '', valor: '' });
+    renderLista(seccion);
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function eliminarFila(seccion, idx) {
+    if (locks[seccion]) return;
+    cajaData[seccion].splice(idx, 1);
+    renderLista(seccion);
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function actualizarCampo(seccion, idx, campo, valor) {
+    cajaData[seccion][idx][campo] = valor;
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function cambiarModoCredito(i, nuevoModo) {
+    cajaData.creditos[i].modo = nuevoModo;
+    renderLista('creditos');
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  }
+
+  function actualizarTotalFila(i) {
+    const item = cajaData.creditos[i];
+    if (!item) return;
+    const esGal = (item.modo || 'usd') === 'gal';
+    const dVal = parseFloat(item.diesel) || 0;
+    const eVal = parseFloat(item.ecopais) || 0;
+    const sVal = parseFloat(item.super) || 0;
+
+    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
+    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
+    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+
+    const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
+    const totalGal = esGal ? (dVal + eVal + sVal) : 0;
+
+    const el = document.getElementById(`cred-total-fila-${i}`);
+    if (el) {
+      el.innerHTML = `${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}$${totalUsd.toFixed(2)}`;
+    }
+  }
+
+  function renderTodasListas() {
+    ['creditos', 'depositos', 'otros'].forEach(renderLista);
+  }
+
+  function renderLista(seccion) {
+    const tbody = document.getElementById(`tbody-${seccion}`);
+    const items = cajaData[seccion];
+    const dis = locks[seccion] ? 'disabled' : '';
+    const cols = seccion === 'creditos' ? 7 : 3;
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="${cols}" class="empty-msg">No hay registros. Usa el botón "Agregar" arriba.</td></tr>`;
+      return;
+    }
+
+    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
+    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
+    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+
+    tbody.innerHTML = items.map((item, i) => {
+      if (seccion === 'creditos') {
+        const modo = item.modo || 'usd';
+        const esGal = modo === 'gal';
+        const step = esGal ? '0.001' : '0.01';
+        const ph = esGal ? '0.000 gal' : '0.00';
+
+        const dVal = parseFloat(item.diesel) || 0;
+        const eVal = parseFloat(item.ecopais) || 0;
+        const sVal = parseFloat(item.super) || 0;
+
+        const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
+        const totalGal = esGal ? (dVal + eVal + sVal) : 0;
+
+        // Solo institución, modo y botón eliminar se bloquean; Diésel, Ecopaís y Súper SIEMPRE editables
+        return `
+          <tr>
+            <td><input type="text" ${dis} placeholder="Ej: Municipio / Policía" value="${escapar(item.institucion)}" oninput="actualizarCampo('creditos',${i},'institucion',this.value)"></td>
+            <td style="text-align:center">
+              <select ${dis} onchange="cambiarModoCredito(${i}, this.value)">
+                <option value="usd" ${!esGal ? 'selected' : ''}>$ USD</option>
+                <option value="gal" ${esGal ? 'selected' : ''}>gal</option>
+              </select>
+            </td>
+            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.diesel || ''}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.ecopais || ''}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="number" step="${step}" style="width:100px" placeholder="${ph}" value="${item.super || ''}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})"></td>
+            <td class="num" id="cred-total-fila-${i}">
+              ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}
+              $${totalUsd.toFixed(2)}
+            </td>
+            <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('creditos',${i})">✕</button></td>
+          </tr>`;
+      }
+      if (seccion === 'depositos') {
+        return `
+          <tr>
+            <td><input type="text" ${dis} placeholder="Banco / Nro. papeleta" value="${escapar(item.detalle)}" oninput="actualizarCampo('depositos',${i},'detalle',this.value)"></td>
+            <td style="text-align:right"><input type="number" step="0.01" ${dis} placeholder="0.00" value="${item.valor}" oninput="actualizarCampo('depositos',${i},'valor',this.value)"></td>
+            <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('depositos',${i})">✕</button></td>
+          </tr>`;
+      }
+      return `
+        <tr>
+          <td><input type="text" ${dis} placeholder="Ej: Cuenta por cobrar / cruce / motivo" value="${escapar(item.motivo)}" oninput="actualizarCampo('otros',${i},'motivo',this.value)"></td>
+          <td style="text-align:right"><input type="number" step="0.01" ${dis} placeholder="0.00" value="${item.valor}" oninput="actualizarCampo('otros',${i},'valor',this.value)"></td>
+          <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('otros',${i})">✕</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function escapar(str) {
+    return String(str || '').replace(/"/g, '&quot;');
+  }
+
+  function calcularCajaYFacturacion() {
+    const sum = arr => arr.reduce((acc, x) => acc + (parseFloat(x.valor) || 0), 0);
+
+    const pD = parseFloat(document.getElementById('precio-diesel').value) || 0;
+    const pE = parseFloat(document.getElementById('precio-ecopais').value) || 0;
+    const pS = parseFloat(document.getElementById('precio-super').value) || 0;
+
+    const credPorProd = { diesel: 0, ecopais: 0, super: 0 };
+    cajaData.creditos.forEach(c => {
+      const esGal = (c.modo || 'usd') === 'gal';
+      const d = parseFloat(c.diesel) || 0;
+      const e = parseFloat(c.ecopais) || 0;
+      const s = parseFloat(c.super) || 0;
+      credPorProd.diesel += esGal ? d * pD : d;
+      credPorProd.ecopais += esGal ? e * pE : e;
+      credPorProd.super += esGal ? s * pS : s;
+    });
+    const totCreditos = credPorProd.diesel + credPorProd.ecopais + credPorProd.super;
+
+    const ttCantTotal = (parseInt(ttData.tarjCant) || 0) + (parseInt(ttData.transfCant) || 0);
+    const totTarjetas = (parseFloat(ttData.tarjValor) || 0) + (parseFloat(ttData.transfValor) || 0);
+    const totDepositos = sum(cajaData.depositos);
+    const totOtros = sum(cajaData.otros);
+
+    document.getElementById('tt-total-cant').textContent = ttCantTotal;
+    document.getElementById('tt-total-valor').textContent = `$${totTarjetas.toFixed(2)}`;
+
+    document.getElementById('badge-creditos').textContent = `$${totCreditos.toFixed(2)}`;
+    document.getElementById('badge-tarjetas').textContent = `$${totTarjetas.toFixed(2)}`;
+    document.getElementById('badge-depositos').textContent = `$${totDepositos.toFixed(2)}`;
+    document.getElementById('badge-otros').textContent = `$${totOtros.toFixed(2)}`;
+
+    const ventaTotal = ventasPorProducto.diesel + ventasPorProducto.ecopais + ventasPorProducto.super;
+    const totalJustificado = totCreditos + totTarjetas + totDepositos + totOtros;
+    const diferencia = ventaTotal - totalJustificado;
+
+    document.getElementById('caja-venta-total').textContent = `$${ventaTotal.toFixed(2)}`;
+    document.getElementById('caja-justificado-total').textContent = `$${totalJustificado.toFixed(2)}`;
+    document.getElementById('caja-diferencia').textContent = `$${diferencia.toFixed(2)}`;
+
+    const cardDif = document.getElementById('card-diferencia');
+    const lblDif = document.getElementById('lbl-diferencia');
+    cardDif.className = 'summary-card';
+    if (Math.abs(diferencia) < 0.01) {
+      cardDif.classList.add('green');
+      lblDif.textContent = 'Caja Cuadrada';
+    } else if (diferencia > 0) {
+      cardDif.classList.add('amber');
+      lblDif.textContent = 'Efectivo / Falta Justificar';
+    } else {
+      cardDif.classList.add('red');
+      lblDif.textContent = 'Sobrante en Justificación';
+    }
+
+    // Cálculo de Cuadre de Facturación por producto
+    let facTotalNeto = 0, facTotalHecho = 0, facTotalFalta = 0;
+
+    CONFIG.forEach(prod => {
+      const venta = ventasPorProducto[prod.id] || 0;
+      const credProd = credPorProd[prod.id] || 0;
+      const neto = venta - credProd;
+      const yaFac = parseFloat(facturado[prod.id]) || 0;
+      const falta = neto - yaFac;
+
+      document.getElementById(`fac-venta-${prod.id}`).textContent = `$${venta.toFixed(2)}`;
+      document.getElementById(`fac-cred-${prod.id}`).textContent = `$${credProd.toFixed(2)}`;
+      document.getElementById(`fac-neto-${prod.id}`).textContent = `$${neto.toFixed(2)}`;
+      const faltaEl = document.getElementById(`fac-falta-${prod.id}`);
+      faltaEl.textContent = `$${falta.toFixed(2)}`;
+      faltaEl.style.color = Math.abs(falta) < 0.01 ? '#059669' : (falta > 0 ? '#d97706' : '#dc2626');
+
+      facTotalNeto += neto;
+      facTotalHecho += yaFac;
+      facTotalFalta += falta;
+    });
+
+    document.getElementById('fac-total-neto').textContent = `$${facTotalNeto.toFixed(2)}`;
+    document.getElementById('fac-total-hecho').textContent = `$${facTotalHecho.toFixed(2)}`;
+    document.getElementById('fac-total-falta').textContent = `$${facTotalFalta.toFixed(2)}`;
   }
 
   function togglePrecios() {
@@ -372,13 +937,9 @@
     CONFIG.forEach(prod => {
       document.getElementById(`precio-${prod.id}`).disabled = !editandoPrecios;
     });
-    if (editandoPrecios) {
-      btn.textContent = '🔒 Bloquear Precios';
-      mostrarAviso('Precios desbloqueados para editar');
-    } else {
-      btn.textContent = '✏️ Editar Precios';
-      guardarDatos(true);
-    }
+    btn.textContent = editandoPrecios ? '🔒 Bloquear Precios' : '✏️ Editar Precios';
+    mostrarAviso(editandoPrecios ? 'Precios desbloqueados para editar' : 'Precios bloqueados y guardados');
+    if (!editandoPrecios) guardarDatos(false);
   }
 
   function pasarDiaSiguiente() {
@@ -409,7 +970,15 @@
   }
 
   function guardarDatos(notificar) {
-    const data = { precios: {}, lecturas: {} };
+    const data = {
+      fecha: document.getElementById('fecha').value,
+      precios: {},
+      lecturas: {},
+      caja: cajaData,
+      tt: ttData,
+      locks,
+      facturado
+    };
     CONFIG.forEach(prod => {
       data.precios[prod.id] = document.getElementById(`precio-${prod.id}`).value;
       data.lecturas[prod.id] = [];
@@ -425,10 +994,11 @@
   }
 
   function cargarDatos() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cuadre_gasolinera_v1');
     if (!raw) return;
     const data = JSON.parse(raw);
 
+    if (data.fecha) document.getElementById('fecha').value = data.fecha;
     CONFIG.forEach(prod => {
       if (data.precios && data.precios[prod.id] !== undefined) {
         document.getElementById(`precio-${prod.id}`).value = data.precios[prod.id];
@@ -443,6 +1013,43 @@
         });
       }
     });
+
+    if (data.caja) {
+      cajaData.creditos = (data.caja.creditos || []).map(c => {
+        if ('diesel' in c || 'ecopais' in c || 'super' in c) {
+          return {
+            institucion: c.institucion || '',
+            modo: c.modo || 'usd',
+            diesel: c.diesel || '',
+            ecopais: c.ecopais || '',
+            super: c.super || ''
+          };
+        }
+        return {
+          institucion: c.institucion || '',
+          modo: 'usd',
+          diesel: c.producto === 'diesel' ? (c.valor || '') : '',
+          ecopais: c.producto === 'ecopais' ? (c.valor || '') : '',
+          super: c.producto === 'super' ? (c.valor || '') : ''
+        };
+      });
+      cajaData.depositos = data.caja.depositos || [];
+      cajaData.otros = data.caja.otros || [];
+    }
+    if (data.tt) ttData = data.tt;
+    if (data.locks) {
+      locks = { ...locks, ...data.locks };
+      if (locks.creditos) document.getElementById('btn-lock-creditos').textContent = '✏️ Editar Instituciones';
+      if (locks.depositos) document.getElementById('btn-lock-depositos').textContent = '✏️ Editar';
+      if (locks.otros) document.getElementById('btn-lock-otros').textContent = '✏️ Editar';
+    }
+    if (data.facturado) {
+      facturado = data.facturado;
+      CONFIG.forEach(prod => {
+        const el = document.getElementById(`input-fac-${prod.id}`);
+        if (el) el.value = facturado[prod.id] || '';
+      });
+    }
   }
 
   function mostrarAviso(msg) {
