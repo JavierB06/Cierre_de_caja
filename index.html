@@ -332,7 +332,7 @@
         <div class="value" id="total-general-gal">0.000 gal</div>
       </div>
       <div class="summary-card">
-        <div class="title">Total General</div>
+        <div class="title">Total General a Cobrar</div>
         <div class="value" id="total-general-usd">$0.00</div>
       </div>
     </div>
@@ -538,6 +538,7 @@
   let editandoPrecios = false;
   let aplicandoRemoto = false;
   let syncTimer = null;
+  let ultimoEnvioLocal = 0;
 
   let cajaData = {
     creditos: [],
@@ -587,6 +588,10 @@
 
   function conectarFirebaseEnVivo() {
     onSnapshot(docRef, (snap) => {
+      // Ignora el eco si el cambio vino de este mismo dispositivo para no cerrar el teclado
+      if (snap.metadata.hasPendingWrites) return;
+      if (Date.now() - ultimoEnvioLocal < 2000) return;
+
       if (snap.exists()) {
         aplicandoRemoto = true;
         aplicarDatos(snap.data());
@@ -594,7 +599,6 @@
         aplicandoRemoto = false;
         setSyncBadge('ok', '☁️ Sincronizado en vivo');
       } else {
-        // Si es la primera vez, sube los datos locales actuales a la nube
         setSyncBadge('ok', '☁️ Conectado (primera carga)');
         guardarDatos(false);
       }
@@ -1056,6 +1060,7 @@
     setSyncBadge('saving', '⏳ Guardando en la nube...');
     syncTimer = setTimeout(async () => {
       try {
+        ultimoEnvioLocal = Date.now();
         await setDoc(docRef, data);
         setSyncBadge('ok', '☁️ Sincronizado en vivo');
         if (notificar) mostrarAviso('Guardado y sincronizado en la nube');
