@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuadre de Lecturas - Gasolinera</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --diesel: #d97706;
+      --diesel-bg: #fffbeb;
+      --ecopais: #059669;
+      --ecopais-bg: #ecfdf5;
+      --super: #2563eb;
+      --super-bg: #eff6ff;
+      --primary: #0f172a;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* Encabezado */
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .date-box { display: flex; align-items: center; gap: 10px; }
+    input[type="date"], input[type="number"] {
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+
+    /* Barra de botones rápidos */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
+    .btn-success { background: #dcfce7; color: #15803d; }
+    .btn-warning { background: #fef3c7; color: #b45309; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* Panel de precios editables */
+    .prices-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .price-card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      border-left: 5px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price-card.diesel { border-left-color: var(--diesel); background: var(--diesel-bg); }
+    .price-card.ecopais { border-left-color: var(--ecopais); background: var(--ecopais-bg); }
+    .price-card.super { border-left-color: var(--super); background: var(--super-bg); }
+    .price-card .label { font-weight: 700; font-size: 0.95rem; }
+    .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; }
+    .price-card input { width: 85px; font-weight: 700; text-align: right; background: #fff; }
+
+    /* Secciones de surtidores */
+    .fuel-section {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--bg);
+    }
+    .section-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #fff; }
+    .badge.diesel { background: var(--diesel); }
+    .badge.ecopais { background: var(--ecopais); }
+    .badge.super { background: var(--super); }
+
+    /* Tabla */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
+    td { padding: 8px 10px; border-top: 1px solid var(--bg); vertical-align: middle; }
+    td input[type="number"] { width: 135px; text-align: right; }
+    .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .subtotal-row td {
+      background: var(--bg);
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+    }
+    .error-row input { border-color: #ef4444; background: #fef2f2; }
+
+    /* Resumen Final */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .summary-card {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .summary-card.alt { background: #1e293b; }
+    .summary-card .title { font-size: 0.85rem; opacity: 0.8; text-transform: uppercase; }
+    .summary-card .value { font-size: 1.9rem; font-weight: 800; margin-top: 6px; }
+
+    /* Aviso de guardado */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .no-print { display: none !important; }
+      .fuel-section, header { box-shadow: none; border: 1px solid #cbd5e1; }
+      input { border: none !important; background: transparent !important; padding: 2px !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>⛽ Cuadre de Lecturas</h1>
+    </div>
+    <div class="date-box">
+      <label for="fecha"><strong>Fecha:</strong></label>
+      <input type="date" id="fecha">
+    </div>
+  </header>
+
+  <!-- Botones de acción rápida -->
+  <div class="toolbar no-print">
+    <button class="btn btn-edit" id="btnTogglePrecios" onclick="togglePrecios()">✏️ Editar Precios</button>
+    <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
+    <button class="btn btn-warning" onclick="pasarDiaSiguiente()">🔄 Pasar Actuales → Anteriores</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    <button class="btn btn-danger" onclick="limpiarLecturas()">🗑️ Limpiar Actuales</button>
+  </div>
+
+  <!-- Precios vigentes -->
+  <div class="prices-bar">
+    <div class="price-card diesel">
+      <span class="label">Diésel ($/gal)</span>
+      <div class="price-input-wrap">
+        <span>$</span>
+        <input type="number" id="precio-diesel" step="0.001" value="1.80" disabled oninput="calcularTodo()">
+      </div>
+    </div>
+    <div class="price-card ecopais">
+      <span class="label">Ecopaís ($/gal)</span>
+      <div class="price-input-wrap">
+        <span>$</span>
+        <input type="number" id="precio-ecopais" step="0.001" value="2.75" disabled oninput="calcularTodo()">
+      </div>
+    </div>
+    <div class="price-card super">
+      <span class="label">Súper ($/gal)</span>
+      <div class="price-input-wrap">
+        <span>$</span>
+        <input type="number" id="precio-super" step="0.001" value="3.50" disabled oninput="calcularTodo()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor dinámico de tablas -->
+  <div id="tablas-combustibles"></div>
+
+  <!-- Resumen Total General -->
+  <div class="summary-grid">
+    <div class="summary-card alt">
+      <div class="title">Total Galones Vendidos</div>
+      <div class="value" id="total-general-gal">0.000 gal</div>
+    </div>
+    <div class="summary-card">
+      <div class="title">Total General a Cobrar</div>
+      <div class="value" id="total-general-usd">$0.00</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Guardado correctamente</div>
+
+<script>
+  // Configuración exacta de mangueras por producto
+  const CONFIG = [
+    { id: 'diesel',  nombre: 'Diésel',  cantidad: 4 },
+    { id: 'ecopais', nombre: 'Ecopaís', cantidad: 2 },
+    { id: 'super',   nombre: 'Súper',   cantidad: 1 }
+  ];
+
+  const STORAGE_KEY = 'cuadre_gasolinera_v1';
+  let editandoPrecios = false;
+
+  // Inicializar fecha de hoy y construir tablas
+  function init() {
+    document.getElementById('fecha').valueAsDate = new Date();
+    construirTablas();
+    cargarDatos();
+    calcularTodo();
+  }
+
+  function construirTablas() {
+    const contenedor = document.getElementById('tablas-combustibles');
+    contenedor.innerHTML = '';
+
+    CONFIG.forEach(prod => {
+      let filas = '';
+      for (let i = 1; i <= prod.cantidad; i++) {
+        filas += `
+          <tr id="row-${prod.id}-${i}">
+            <td><strong>${prod.nombre} #${i}</strong></td>
+            <td><input type="number" step="0.001" placeholder="0.000" id="ant-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td><input type="number" step="0.001" placeholder="0.000" id="act-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td class="num" id="gal-${prod.id}-${i}">0.000</td>
+            <td class="num" id="usd-${prod.id}-${i}">$0.00</td>
+          </tr>
+        `;
+      }
+
+      contenedor.innerHTML += `
+        <section class="fuel-section">
+          <div class="section-header">
+            <div class="section-title">${prod.nombre} <span class="badge ${prod.id}">${prod.cantidad} ${prod.cantidad === 1 ? 'Surtidor' : 'Surtidores'}</span></div>
+            <div class="num" id="badge-price-${prod.id}">Precio: $0.00</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Surtidor</th>
+                  <th>Lectura Anterior</th>
+                  <th>Lectura Actual</th>
+                  <th style="text-align:right">Galones</th>
+                  <th style="text-align:right">Total ($)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filas}
+                <tr class="subtotal-row">
+                  <td colspan="3">Subtotal ${prod.nombre}</td>
+                  <td class="num" id="sub-gal-${prod.id}">0.000 gal</td>
+                  <td class="num" id="sub-usd-${prod.id}">$0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    });
+  }
+
+  function calcularTodo() {
+    let totalGenGal = 0;
+    let totalGenUsd = 0;
+
+    CONFIG.forEach(prod => {
+      const precio = parseFloat(document.getElementById(`precio-${prod.id}`).value) || 0;
+      document.getElementById(`badge-price-${prod.id}`).textContent = `Precio: $${precio.toFixed(3)}`;
+
+      let subGal = 0;
+      let subUsd = 0;
+
+      for (let i = 1; i <= prod.cantidad; i++) {
+        const antVal = document.getElementById(`ant-${prod.id}-${i}`).value;
+        const actVal = document.getElementById(`act-${prod.id}-${i}`).value;
+        const row = document.getElementById(`row-${prod.id}-${i}`);
+
+        const ant = parseFloat(antVal) || 0;
+        const act = parseFloat(actVal) || 0;
+
+        let gal = 0;
+        if (actVal !== '' && antVal !== '') {
+          gal = act - ant;
+        }
+
+        // Resaltar en rojo si la lectura actual es menor a la anterior
+        if (actVal !== '' && antVal !== '' && gal < 0) {
+          row.classList.add('error-row');
+        } else {
+          row.classList.remove('error-row');
+        }
+
+        const usd = gal > 0 ? gal * precio : 0;
+        const galMostrar = gal > 0 ? gal : 0;
+
+        document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(3);
+        document.getElementById(`usd-${prod.id}-${i}`).textContent = `$${usd.toFixed(2)}`;
+
+        subGal += galMostrar;
+        subUsd += usd;
+      }
+
+      document.getElementById(`sub-gal-${prod.id}`).textContent = `${subGal.toFixed(3)} gal`;
+      document.getElementById(`sub-usd-${prod.id}`).textContent = `$${subUsd.toFixed(2)}`;
+
+      totalGenGal += subGal;
+      totalGenUsd += subUsd;
+    });
+
+    document.getElementById('total-general-gal').textContent = `${totalGenGal.toFixed(3)} gal`;
+    document.getElementById('total-general-usd').textContent = `$${totalGenUsd.toFixed(2)}`;
+
+    guardarDatos(false);
+  }
+
+  function togglePrecios() {
+    editandoPrecios = !editandoPrecios;
+    const btn = document.getElementById('btnTogglePrecios');
+    CONFIG.forEach(prod => {
+      document.getElementById(`precio-${prod.id}`).disabled = !editandoPrecios;
+    });
+    if (editandoPrecios) {
+      btn.textContent = '🔒 Bloquear Precios';
+      mostrarAviso('Precios desbloqueados para editar');
+    } else {
+      btn.textContent = '✏️ Editar Precios';
+      guardarDatos(true);
+    }
+  }
+
+  function pasarDiaSiguiente() {
+    if (!confirm('¿Pasar las lecturas ACTUALES a ANTERIORES para iniciar un nuevo día?')) return;
+    CONFIG.forEach(prod => {
+      for (let i = 1; i <= prod.cantidad; i++) {
+        const actInput = document.getElementById(`act-${prod.id}-${i}`);
+        const antInput = document.getElementById(`ant-${prod.id}-${i}`);
+        if (actInput.value !== '') {
+          antInput.value = actInput.value;
+          actInput.value = '';
+        }
+      }
+    });
+    calcularTodo();
+    mostrarAviso('Lecturas movidas al nuevo día');
+  }
+
+  function limpiarLecturas() {
+    if (!confirm('¿Borrar todas las lecturas actuales?')) return;
+    CONFIG.forEach(prod => {
+      for (let i = 1; i <= prod.cantidad; i++) {
+        document.getElementById(`act-${prod.id}-${i}`).value = '';
+      }
+    });
+    calcularTodo();
+    mostrarAviso('Lecturas actuales limpiadas');
+  }
+
+  function guardarDatos(notificar) {
+    const data = { precios: {}, lecturas: {} };
+    CONFIG.forEach(prod => {
+      data.precios[prod.id] = document.getElementById(`precio-${prod.id}`).value;
+      data.lecturas[prod.id] = [];
+      for (let i = 1; i <= prod.cantidad; i++) {
+        data.lecturas[prod.id].push({
+          ant: document.getElementById(`ant-${prod.id}-${i}`).value,
+          act: document.getElementById(`act-${prod.id}-${i}`).value
+        });
+      }
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    if (notificar) mostrarAviso('Datos guardados en este navegador');
+  }
+
+  function cargarDatos() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+
+    CONFIG.forEach(prod => {
+      if (data.precios && data.precios[prod.id] !== undefined) {
+        document.getElementById(`precio-${prod.id}`).value = data.precios[prod.id];
+      }
+      if (data.lecturas && data.lecturas[prod.id]) {
+        data.lecturas[prod.id].forEach((item, idx) => {
+          const i = idx + 1;
+          if (i <= prod.cantidad) {
+            document.getElementById(`ant-${prod.id}-${i}`).value = item.ant || '';
+            document.getElementById(`act-${prod.id}-${i}`).value = item.act || '';
+          }
+        });
+      }
+    });
+  }
+
+  function mostrarAviso(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  init();
+</script>
+</body>
+</html>
