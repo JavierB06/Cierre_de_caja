@@ -95,7 +95,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Barra de botones rápidos (colores suaves y alto contraste) */
+    /* Barra de botones rápidos */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -172,9 +172,9 @@
     .badge.super { background: var(--super); }
     .badge.slate { background: #334155; }
 
-    /* Barra de saldo en cascada debajo de cada tabla (más grande y estética) */
+    /* Barra de saldo en cascada debajo de cada tabla */
     .cascade-bar {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 14px 18px;
       background: #f8fafc;
       border: 1.5px solid #cbd5e1;
@@ -187,6 +187,10 @@
       font-size: 1.06rem;
       font-weight: 700;
       color: #334155;
+    }
+    .cascade-bar.subtotal-soft {
+      background: #f1f5f9;
+      border-left-color: #64748b;
     }
     .cascade-bar .val {
       font-size: 1.38rem;
@@ -213,7 +217,7 @@
     .error-row input { border-color: #dc2626; background: #fef2f2; }
     .empty-msg { text-align: center; color: var(--muted); padding: 16px; font-size: 0.94rem; }
 
-    /* Resumen Final (tonos profundos y suaves a la vista) */
+    /* Resumen Final */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -399,6 +403,10 @@
           </thead>
           <tbody id="tbody-creditos"></tbody>
         </table>
+      </div>
+      <div class="cascade-bar subtotal-soft">
+        <span>Total Créditos</span>
+        <span class="val" id="total-creditos-bar">$0.00</span>
       </div>
       <div class="cascade-bar">
         <span>Total Venta - Créditos</span>
@@ -602,7 +610,6 @@
     return Math.round((n + Number.EPSILON) * 100) / 100;
   }
 
-  // Auto-formatea ceros al salir de la casilla en créditos (2 para USD, 3 para galones)
   window.formatearCreditoInput = function(i, campo, inputEl) {
     const raw = inputEl.value.trim();
     if (raw === '') return;
@@ -617,7 +624,6 @@
     guardarDatos(false);
   };
 
-  // Auto-formatea ceros en Transferencias y Tarjetas
   window.formatearMonedaTT = function(campo, inputEl) {
     const raw = inputEl.value.trim();
     if (raw === '') return;
@@ -628,7 +634,6 @@
     guardarDatos(false);
   };
 
-  // Auto-formatea ceros en Depósitos al Banco y Otros Cobros / Cruces
   window.formatearMonedaLista = function(seccion, i, campo, inputEl) {
     const raw = inputEl.value.trim();
     if (raw === '') return;
@@ -1034,6 +1039,7 @@
     const saldoTrasDepositos = round2(saldoTrasTT - totDepositos);
     const saldoTrasOtros = round2(saldoTrasDepositos - totOtros);
 
+    document.getElementById('total-creditos-bar').textContent = `$${totCreditos.toFixed(2)}`;
     document.getElementById('saldo-tras-creditos').textContent = `$${saldoTrasCreditos.toFixed(2)}`;
     document.getElementById('saldo-tras-tt').textContent = `$${saldoTrasTT.toFixed(2)}`;
     document.getElementById('saldo-tras-depositos').textContent = `$${saldoTrasDepositos.toFixed(2)}`;
@@ -1090,7 +1096,6 @@
   window.pasarDiaSiguiente = function() {
     if (!confirm('¿Pasar las lecturas ACTUALES a ANTERIORES y limpiar los valores de Cierre de Caja (conservando los nombres de las instituciones)?')) return;
 
-    // 1. Pasar lecturas actuales -> anteriores
     CONFIG.forEach(prod => {
       for (let i = 1; i <= prod.cantidad; i++) {
         const actInput = document.getElementById(`act-${prod.id}-${i}`);
@@ -1102,7 +1107,6 @@
       }
     });
 
-    // 2. Limpiar SOLO valores de créditos (conservando nombres de instituciones y modo)
     cajaData.creditos = cajaData.creditos.map(c => ({
       institucion: c.institucion || '',
       modo: c.modo || 'usd',
@@ -1111,7 +1115,6 @@
       super: ''
     }));
 
-    // 3. Limpiar Transferencias y Tarjetas
     ttData = {
       tarjCant: '',
       tarjValor: '',
@@ -1120,11 +1123,9 @@
     };
     cargarTTInputs();
 
-    // 4. Limpiar Depósitos al Banco y Otros Cobros / Cruces
     cajaData.depositos = [];
     cajaData.otros = [];
 
-    // 5. Limpiar campos de "Ya facturado"
     facturado = { diesel: '', ecopais: '', super: '' };
     CONFIG.forEach(prod => {
       const el = document.getElementById(`input-fac-${prod.id}`);
