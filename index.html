@@ -6,22 +6,23 @@
   <title>Cuadre de Lecturas y Caja - Gasolinera</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --diesel: #d97706;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --diesel: #b45309;
       --diesel-bg: #fffbeb;
-      --ecopais: #059669;
+      --ecopais: #047857;
       --ecopais-bg: #ecfdf5;
-      --super: #2563eb;
+      --super: #1d4ed8;
       --super-bg: #eff6ff;
-      --primary: #0f172a;
+      --primary: #1e293b;
+      --primary-soft: #334155;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; font-size: 15px; }
     .container { max-width: 1120px; margin: 0 auto; }
 
     /* Encabezado */
@@ -29,7 +30,7 @@
       background: var(--card);
       padding: 18px 24px;
       border-radius: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(15,23,42,0.05);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -37,31 +38,32 @@
       gap: 15px;
       margin-bottom: 16px;
     }
-    header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); letter-spacing: -0.01em; }
     .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .sync-badge {
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 20px;
       background: #e2e8f0;
       color: #334155;
     }
-    .sync-badge.ok { background: #dcfce7; color: #15803d; }
-    .sync-badge.saving { background: #fef3c7; color: #b45309; }
-    .sync-badge.err { background: #fee2e2; color: #b91c1c; }
+    .sync-badge.ok { background: #dcfce7; color: #166534; }
+    .sync-badge.saving { background: #fef3c7; color: #92400e; }
+    .sync-badge.err { background: #fee2e2; color: #991b1b; }
 
     .date-box { display: flex; align-items: center; gap: 10px; }
     input[type="date"], input[type="number"], input[type="text"], select {
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      color: var(--text);
       outline: none;
-      transition: 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
       background: #fff;
     }
-    input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+    input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
     input:disabled, select:disabled { background: #f1f5f9; color: #334155; font-weight: 600; cursor: not-allowed; }
 
     /* Pestañas de navegación */
@@ -73,27 +75,27 @@
       background: var(--card);
       padding: 8px;
       border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     .tab-btn {
       flex: 1;
       min-width: 160px;
       border: none;
       background: transparent;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       transition: 0.2s;
     }
-    .tab-btn:hover { background: var(--bg); color: var(--text); }
+    .tab-btn:hover { background: #f1f5f9; color: var(--primary); }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Barra de botones rápidos */
+    /* Barra de botones rápidos (colores suaves y alto contraste) */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -101,24 +103,24 @@
       margin-bottom: 20px;
     }
     .btn {
-      border: none;
-      padding: 10px 15px;
+      border: 1px solid transparent;
+      padding: 10px 16px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.2s;
+      transition: 0.18s;
     }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
-    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-edit { background: #e0f2fe; color: #0369a1; }
-    .btn-success { background: #dcfce7; color: #15803d; }
-    .btn-warning { background: #fef3c7; color: #b45309; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-sm { padding: 7px 12px; font-size: 0.86rem; border-radius: 8px; }
+    .btn:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .btn-primary { background: #1e293b; color: #f8fafc; }
+    .btn-edit { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .btn-success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .btn-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .btn-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
 
     /* Panel de precios editables */
     .prices-bar {
@@ -132,7 +134,7 @@
       padding: 16px;
       border-radius: 14px;
       border-left: 5px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -140,9 +142,9 @@
     .price-card.diesel { border-left-color: var(--diesel); background: var(--diesel-bg); }
     .price-card.ecopais { border-left-color: var(--ecopais); background: var(--ecopais-bg); }
     .price-card.super { border-left-color: var(--super); background: var(--super-bg); }
-    .price-card .label { font-weight: 700; font-size: 0.95rem; }
+    .price-card .label { font-weight: 700; font-size: 1rem; }
     .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; }
-    .price-card input { width: 85px; font-weight: 700; text-align: right; background: #fff; }
+    .price-card input { width: 90px; font-weight: 700; text-align: right; background: #fff; }
 
     /* Secciones */
     .fuel-section {
@@ -150,7 +152,7 @@
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
     }
     .section-header {
       display: flex;
@@ -160,73 +162,78 @@
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 2px solid var(--bg);
+      border-bottom: 2px solid #f1f5f9;
     }
-    .section-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .section-title { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .section-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge { font-size: 0.78rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #fff; }
+    .badge { font-size: 0.82rem; padding: 4px 11px; border-radius: 20px; font-weight: 600; color: #fff; }
     .badge.diesel { background: var(--diesel); }
     .badge.ecopais { background: var(--ecopais); }
     .badge.super { background: var(--super); }
-    .badge.slate { background: #475569; }
+    .badge.slate { background: #334155; }
 
-    /* Barra de saldo en cascada debajo de cada tabla */
+    /* Barra de saldo en cascada debajo de cada tabla (más grande y estética) */
     .cascade-bar {
-      margin-top: 12px;
-      padding: 12px 16px;
+      margin-top: 14px;
+      padding: 14px 18px;
       background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-left: 5px solid var(--primary);
-      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid #334155;
+      border-radius: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 1rem;
+      gap: 12px;
+      font-size: 1.06rem;
       font-weight: 700;
+      color: #334155;
     }
     .cascade-bar .val {
-      font-size: 1.2rem;
+      font-size: 1.38rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: var(--primary);
+      color: #0f172a;
+      letter-spacing: -0.01em;
     }
 
     /* Tabla */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
-    td { padding: 8px 10px; border-top: 1px solid var(--bg); vertical-align: middle; }
-    td input[type="number"], td input.num-input { width: 120px; text-align: right; }
+    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 9px 10px; letter-spacing: 0.02em; }
+    td { padding: 9px 10px; border-top: 1px solid #f1f5f9; vertical-align: middle; font-size: 0.96rem; }
+    td input[type="number"], td input.num-input { width: 122px; text-align: right; }
     td input[type="text"]:not(.num-input) { width: 100%; min-width: 170px; }
     .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     .subtotal-row td {
-      background: var(--bg);
+      background: #f8fafc;
       font-weight: 700;
+      font-size: 1rem;
       border-top: 2px solid var(--border);
     }
-    .error-row input { border-color: #ef4444; background: #fef2f2; }
-    .empty-msg { text-align: center; color: var(--muted); padding: 14px; font-size: 0.9rem; }
+    .error-row input { border-color: #dc2626; background: #fef2f2; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 16px; font-size: 0.94rem; }
 
-    /* Resumen Final */
+    /* Resumen Final (tonos profundos y suaves a la vista) */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .summary-card {
-      background: var(--primary);
-      color: #fff;
-      padding: 18px;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 20px;
       border-radius: 14px;
       text-align: center;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.08);
     }
-    .summary-card.alt { background: #1e293b; }
-    .summary-card.green { background: #059669; }
-    .summary-card.amber { background: #d97706; }
-    .summary-card.red { background: #dc2626; }
-    .summary-card .title { font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.3px; }
-    .summary-card .value { font-size: 1.65rem; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .summary-card.alt { background: #334155; }
+    .summary-card.green { background: #047857; }
+    .summary-card.amber { background: #b45309; }
+    .summary-card.red { background: #b91c1c; }
+    .summary-card .title { font-size: 0.82rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.4px; }
+    .summary-card .value { font-size: 1.7rem; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
 
     /* Tarjetas de Facturación */
     .billing-grid {
@@ -239,7 +246,7 @@
       border-radius: 16px;
       padding: 20px;
       border-top: 5px solid var(--border);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
     }
     .billing-card.diesel { border-top-color: var(--diesel); }
     .billing-card.ecopais { border-top-color: var(--ecopais); }
@@ -248,29 +255,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
+      padding: 10px 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.94rem;
+      font-size: 0.98rem;
     }
     .billing-row.total {
       border-bottom: none;
       margin-top: 8px;
       padding-top: 12px;
-      font-size: 1.12rem;
+      font-size: 1.2rem;
       font-weight: 800;
     }
-    .billing-row input { width: 120px; text-align: right; font-weight: 700; }
+    .billing-row input { width: 124px; text-align: right; font-weight: 700; }
 
     /* Aviso de guardado */
     #toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #0f172a;
+      background: #1e293b;
       color: #fff;
       padding: 12px 20px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s;
@@ -281,7 +288,7 @@
     @media print {
       body { background: #fff; padding: 0; }
       .toolbar, .tabs, .no-print, .section-actions button, .sync-badge { display: none !important; }
-      .fuel-section, header, .billing-card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .fuel-section, header, .billing-card, .cascade-bar { box-shadow: none; border: 1px solid #cbd5e1; }
       input, select { border: none !important; background: transparent !important; padding: 2px !important; }
     }
   </style>
@@ -420,7 +427,7 @@
                 <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-transf-cant" oninput="onTTInput()">
               </td>
               <td style="text-align:right">
-                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()">
+                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()" onblur="formatearMonedaTT('transfValor', this)">
               </td>
             </tr>
             <tr>
@@ -429,7 +436,7 @@
                 <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
               </td>
               <td style="text-align:right">
-                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
+                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()" onblur="formatearMonedaTT('tarjValor', this)">
               </td>
             </tr>
             <tr class="subtotal-row">
@@ -584,7 +591,6 @@
   let facturado = { diesel: '', ecopais: '', super: '' };
   let ventasPorProducto = { diesel: 0, ecopais: 0, super: 0 };
 
-  // Permite escribir punto o coma libremente y calcula sin borrar el campo
   function parseNum(val) {
     if (val === null || val === undefined) return 0;
     const limpio = String(val).trim().replace(',', '.');
@@ -592,7 +598,6 @@
     return isNaN(num) ? 0 : num;
   }
 
-  // Redondeo matemático real a 2 decimales (ej: 5.67777 -> 5.68)
   function round2(n) {
     return Math.round((n + Number.EPSILON) * 100) / 100;
   }
@@ -604,11 +609,32 @@
     const item = cajaData.creditos[i];
     if (!item) return;
     const dec = (item.modo || 'usd') === 'gal' ? 3 : 2;
-    const num = parseNum(raw);
-    const formateado = num.toFixed(dec);
+    const formateado = parseNum(raw).toFixed(dec);
     inputEl.value = formateado;
     cajaData.creditos[i][campo] = formateado;
     window.actualizarTotalFila(i);
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  };
+
+  // Auto-formatea ceros en Transferencias y Tarjetas
+  window.formatearMonedaTT = function(campo, inputEl) {
+    const raw = inputEl.value.trim();
+    if (raw === '') return;
+    const formateado = round2(parseNum(raw)).toFixed(2);
+    inputEl.value = formateado;
+    ttData[campo] = formateado;
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  };
+
+  // Auto-formatea ceros en Depósitos al Banco y Otros Cobros / Cruces
+  window.formatearMonedaLista = function(seccion, i, campo, inputEl) {
+    const raw = inputEl.value.trim();
+    if (raw === '') return;
+    const formateado = round2(parseNum(raw)).toFixed(2);
+    inputEl.value = formateado;
+    cajaData[seccion][i][campo] = formateado;
     calcularCajaYFacturacion();
     guardarDatos(false);
   };
@@ -951,14 +977,14 @@
         return `
           <tr>
             <td><input type="text" ${dis} placeholder="Banco / Nro. papeleta" value="${escapar(item.detalle)}" oninput="actualizarCampo('depositos',${i},'detalle',this.value)"></td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('depositos',${i},'valor',this.value)"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('depositos',${i},'valor',this.value)" onblur="formatearMonedaLista('depositos',${i},'valor',this)"></td>
             <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('depositos',${i})">✕</button></td>
           </tr>`;
       }
       return `
         <tr>
           <td><input type="text" ${dis} placeholder="Ej: Cuenta por cobrar / cruce / motivo" value="${escapar(item.motivo)}" oninput="actualizarCampo('otros',${i},'motivo',this.value)"></td>
-          <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('otros',${i},'valor',this.value)"></td>
+          <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" ${dis} placeholder="0.00" value="${escapar(item.valor)}" oninput="actualizarCampo('otros',${i},'valor',this.value)" onblur="formatearMonedaLista('otros',${i},'valor',this)"></td>
           <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('otros',${i})">✕</button></td>
         </tr>`;
     }).join('');
@@ -1046,7 +1072,7 @@
       document.getElementById(`fac-neto-${prod.id}`).textContent = `$${neto.toFixed(2)}`;
       const faltaEl = document.getElementById(`fac-falta-${prod.id}`);
       faltaEl.textContent = `$${falta.toFixed(2)}`;
-      faltaEl.style.color = Math.abs(falta) < 0.01 ? '#059669' : (falta > 0 ? '#d97706' : '#dc2626');
+      faltaEl.style.color = Math.abs(falta) < 0.01 ? '#047857' : (falta > 0 ? '#b45309' : '#b91c1c');
     });
   }
 
@@ -1062,7 +1088,9 @@
   };
 
   window.pasarDiaSiguiente = function() {
-    if (!confirm('¿Pasar las lecturas ACTUALES a ANTERIORES para iniciar un nuevo día?')) return;
+    if (!confirm('¿Pasar las lecturas ACTUALES a ANTERIORES y limpiar los valores de Cierre de Caja (conservando los nombres de las instituciones)?')) return;
+
+    // 1. Pasar lecturas actuales -> anteriores
     CONFIG.forEach(prod => {
       for (let i = 1; i <= prod.cantidad; i++) {
         const actInput = document.getElementById(`act-${prod.id}-${i}`);
@@ -1073,8 +1101,39 @@
         }
       }
     });
+
+    // 2. Limpiar SOLO valores de créditos (conservando nombres de instituciones y modo)
+    cajaData.creditos = cajaData.creditos.map(c => ({
+      institucion: c.institucion || '',
+      modo: c.modo || 'usd',
+      diesel: '',
+      ecopais: '',
+      super: ''
+    }));
+
+    // 3. Limpiar Transferencias y Tarjetas
+    ttData = {
+      tarjCant: '',
+      tarjValor: '',
+      transfCant: '',
+      transfValor: ''
+    };
+    cargarTTInputs();
+
+    // 4. Limpiar Depósitos al Banco y Otros Cobros / Cruces
+    cajaData.depositos = [];
+    cajaData.otros = [];
+
+    // 5. Limpiar campos de "Ya facturado"
+    facturado = { diesel: '', ecopais: '', super: '' };
+    CONFIG.forEach(prod => {
+      const el = document.getElementById(`input-fac-${prod.id}`);
+      if (el) el.value = '';
+    });
+
+    renderTodasListas();
     calcularTodo();
-    mostrarAviso('Lecturas movidas al nuevo día');
+    mostrarAviso('Nuevo día listo: lecturas pasadas y valores limpiados');
   };
 
   window.limpiarLecturas = function() {
