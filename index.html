@@ -170,6 +170,27 @@
     .badge.super { background: var(--super); }
     .badge.slate { background: #475569; }
 
+    /* Barra de saldo en cascada debajo de cada tabla */
+    .cascade-bar {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .cascade-bar .val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
     /* Tabla */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
@@ -372,12 +393,16 @@
           <tbody id="tbody-creditos"></tbody>
         </table>
       </div>
+      <div class="cascade-bar">
+        <span>Total Venta - Créditos</span>
+        <span class="val" id="saldo-tras-creditos">$0.00</span>
+      </div>
     </section>
 
-    <!-- Cobros con Tarjeta y Transferencias (FILAS FIJAS) -->
+    <!-- Transferencias y Tarjetas (PRIMERO Transferencias, LUEGO Tarjetas) -->
     <section class="fuel-section">
       <div class="section-header">
-        <div class="section-title">💳 Tarjetas y Transferencias <span class="badge slate" id="badge-tarjetas">$0.00</span></div>
+        <div class="section-title">💳 Transferencias y Tarjetas <span class="badge slate" id="badge-tarjetas">$0.00</span></div>
       </div>
       <div class="table-wrap">
         <table>
@@ -390,15 +415,6 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Tarjetas</strong></td>
-              <td style="text-align:right">
-                <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
-              </td>
-              <td style="text-align:right">
-                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
-              </td>
-            </tr>
-            <tr>
               <td><strong>Transferencias</strong></td>
               <td style="text-align:right">
                 <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-transf-cant" oninput="onTTInput()">
@@ -407,13 +423,26 @@
                 <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-transf-valor" oninput="onTTInput()">
               </td>
             </tr>
+            <tr>
+              <td><strong>Tarjetas</strong></td>
+              <td style="text-align:right">
+                <input type="text" inputmode="numeric" class="num-input" placeholder="0" id="tt-tarj-cant" oninput="onTTInput()">
+              </td>
+              <td style="text-align:right">
+                <input type="text" inputmode="decimal" class="num-input" placeholder="0.00" id="tt-tarj-valor" oninput="onTTInput()">
+              </td>
+            </tr>
             <tr class="subtotal-row">
-              <td>Total Tarjetas y Transferencias</td>
+              <td>Total Transferencias y Tarjetas</td>
               <td class="num" id="tt-total-cant">0</td>
               <td class="num" id="tt-total-valor">$0.00</td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="cascade-bar">
+        <span>Total - Transferencias y Tarjetas</span>
+        <span class="val" id="saldo-tras-tt">$0.00</span>
       </div>
     </section>
 
@@ -438,6 +467,10 @@
           <tbody id="tbody-depositos"></tbody>
         </table>
       </div>
+      <div class="cascade-bar">
+        <span>Total - Depósitos al Banco</span>
+        <span class="val" id="saldo-tras-depositos">$0.00</span>
+      </div>
     </section>
 
     <!-- Otros cobros / Cuentas por cobrar / Cruces -->
@@ -460,6 +493,10 @@
           </thead>
           <tbody id="tbody-otros"></tbody>
         </table>
+      </div>
+      <div class="cascade-bar">
+        <span>Total - Cruces</span>
+        <span class="val" id="saldo-tras-otros">$0.00</span>
       </div>
     </section>
 
@@ -490,21 +527,6 @@
     </div>
 
     <div class="billing-grid" id="billing-cards"></div>
-
-    <div class="summary-grid" style="margin-top: 20px;">
-      <div class="summary-card alt">
-        <div class="title">Total Venta - Créditos</div>
-        <div class="value" id="fac-total-neto">$0.00</div>
-      </div>
-      <div class="summary-card">
-        <div class="title">Total Ya Facturado</div>
-        <div class="value" id="fac-total-hecho">$0.00</div>
-      </div>
-      <div class="summary-card amber">
-        <div class="title">Total Falta Facturar</div>
-        <div class="value" id="fac-total-falta">$0.00</div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -570,6 +592,27 @@
     return isNaN(num) ? 0 : num;
   }
 
+  // Redondeo matemático real a 2 decimales (ej: 5.67777 -> 5.68)
+  function round2(n) {
+    return Math.round((n + Number.EPSILON) * 100) / 100;
+  }
+
+  // Auto-formatea ceros al salir de la casilla en créditos (2 para USD, 3 para galones)
+  window.formatearCreditoInput = function(i, campo, inputEl) {
+    const raw = inputEl.value.trim();
+    if (raw === '') return;
+    const item = cajaData.creditos[i];
+    if (!item) return;
+    const dec = (item.modo || 'usd') === 'gal' ? 3 : 2;
+    const num = parseNum(raw);
+    const formateado = num.toFixed(dec);
+    inputEl.value = formateado;
+    cajaData.creditos[i][campo] = formateado;
+    window.actualizarTotalFila(i);
+    calcularCajaYFacturacion();
+    guardarDatos(false);
+  };
+
   function setSyncBadge(estado, texto) {
     const el = document.getElementById('sync-status');
     el.className = 'sync-badge ' + (estado || '');
@@ -596,7 +639,6 @@
 
   function conectarFirebaseEnVivo() {
     onSnapshot(docRef, (snap) => {
-      // Ignora el eco si el cambio vino de este mismo dispositivo para no cerrar el teclado
       if (snap.metadata.hasPendingWrites) return;
       if (Date.now() - ultimoEnvioLocal < 2000) return;
 
@@ -748,7 +790,7 @@
         else row.classList.remove('error-row');
 
         const galMostrar = gal > 0 ? gal : 0;
-        const usd = galMostrar * precio;
+        const usd = round2(galMostrar * precio);
 
         document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(3);
         document.getElementById(`usd-${prod.id}-${i}`).textContent = `$${usd.toFixed(2)}`;
@@ -757,6 +799,7 @@
         subUsd += usd;
       }
 
+      subUsd = round2(subUsd);
       document.getElementById(`sub-gal-${prod.id}`).textContent = `${subGal.toFixed(3)} gal`;
       document.getElementById(`sub-usd-${prod.id}`).textContent = `$${subUsd.toFixed(2)}`;
 
@@ -765,6 +808,7 @@
       totalGenUsd += subUsd;
     });
 
+    totalGenUsd = round2(totalGenUsd);
     document.getElementById('total-general-gal').textContent = `${totalGenGal.toFixed(3)} gal`;
     document.getElementById('total-general-usd').textContent = `$${totalGenUsd.toFixed(2)}`;
 
@@ -835,7 +879,11 @@
     const pE = parseNum(document.getElementById('precio-ecopais').value);
     const pS = parseNum(document.getElementById('precio-super').value);
 
-    const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
+    const dUsd = esGal ? round2(dVal * pD) : round2(dVal);
+    const eUsd = esGal ? round2(eVal * pE) : round2(eVal);
+    const sUsd = esGal ? round2(sVal * pS) : round2(sVal);
+
+    const totalUsd = round2(dUsd + eUsd + sUsd);
     const totalGal = esGal ? (dVal + eVal + sVal) : 0;
 
     const el = document.getElementById(`cred-total-fila-${i}`);
@@ -873,7 +921,11 @@
         const eVal = parseNum(item.ecopais);
         const sVal = parseNum(item.super);
 
-        const totalUsd = esGal ? (dVal * pD + eVal * pE + sVal * pS) : (dVal + eVal + sVal);
+        const dUsd = esGal ? round2(dVal * pD) : round2(dVal);
+        const eUsd = esGal ? round2(eVal * pE) : round2(eVal);
+        const sUsd = esGal ? round2(sVal * pS) : round2(sVal);
+
+        const totalUsd = round2(dUsd + eUsd + sUsd);
         const totalGal = esGal ? (dVal + eVal + sVal) : 0;
 
         return `
@@ -885,9 +937,9 @@
                 <option value="gal" ${esGal ? 'selected' : ''}>gal</option>
               </select>
             </td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})"></td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})"></td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'diesel',this)"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'ecopais',this)"></td>
+            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'super',this)"></td>
             <td class="num" id="cred-total-fila-${i}">
               ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}
               $${totalUsd.toFixed(2)}
@@ -917,7 +969,7 @@
   }
 
   function calcularCajaYFacturacion() {
-    const sum = arr => arr.reduce((acc, x) => acc + parseNum(x.valor), 0);
+    const sum = arr => round2(arr.reduce((acc, x) => acc + parseNum(x.valor), 0));
 
     const pD = parseNum(document.getElementById('precio-diesel').value);
     const pE = parseNum(document.getElementById('precio-ecopais').value);
@@ -929,14 +981,14 @@
       const d = parseNum(c.diesel);
       const e = parseNum(c.ecopais);
       const s = parseNum(c.super);
-      credPorProd.diesel += esGal ? d * pD : d;
-      credPorProd.ecopais += esGal ? e * pE : e;
-      credPorProd.super += esGal ? s * pS : s;
+      credPorProd.diesel = round2(credPorProd.diesel + (esGal ? round2(d * pD) : round2(d)));
+      credPorProd.ecopais = round2(credPorProd.ecopais + (esGal ? round2(e * pE) : round2(e)));
+      credPorProd.super = round2(credPorProd.super + (esGal ? round2(s * pS) : round2(s)));
     });
-    const totCreditos = credPorProd.diesel + credPorProd.ecopais + credPorProd.super;
+    const totCreditos = round2(credPorProd.diesel + credPorProd.ecopais + credPorProd.super);
 
     const ttCantTotal = (parseInt(ttData.tarjCant) || 0) + (parseInt(ttData.transfCant) || 0);
-    const totTarjetas = parseNum(ttData.tarjValor) + parseNum(ttData.transfValor);
+    const totTarjetas = round2(parseNum(ttData.tarjValor) + parseNum(ttData.transfValor));
     const totDepositos = sum(cajaData.depositos);
     const totOtros = sum(cajaData.otros);
 
@@ -948,9 +1000,21 @@
     document.getElementById('badge-depositos').textContent = `$${totDepositos.toFixed(2)}`;
     document.getElementById('badge-otros').textContent = `$${totOtros.toFixed(2)}`;
 
-    const ventaTotal = ventasPorProducto.diesel + ventasPorProducto.ecopais + ventasPorProducto.super;
-    const totalJustificado = totCreditos + totTarjetas + totDepositos + totOtros;
-    const diferencia = ventaTotal - totalJustificado;
+    const ventaTotal = round2(ventasPorProducto.diesel + ventasPorProducto.ecopais + ventasPorProducto.super);
+
+    // Saldos en cascada debajo de cada tabla
+    const saldoTrasCreditos = round2(ventaTotal - totCreditos);
+    const saldoTrasTT = round2(saldoTrasCreditos - totTarjetas);
+    const saldoTrasDepositos = round2(saldoTrasTT - totDepositos);
+    const saldoTrasOtros = round2(saldoTrasDepositos - totOtros);
+
+    document.getElementById('saldo-tras-creditos').textContent = `$${saldoTrasCreditos.toFixed(2)}`;
+    document.getElementById('saldo-tras-tt').textContent = `$${saldoTrasTT.toFixed(2)}`;
+    document.getElementById('saldo-tras-depositos').textContent = `$${saldoTrasDepositos.toFixed(2)}`;
+    document.getElementById('saldo-tras-otros').textContent = `$${saldoTrasOtros.toFixed(2)}`;
+
+    const totalJustificado = round2(totCreditos + totTarjetas + totDepositos + totOtros);
+    const diferencia = round2(ventaTotal - totalJustificado);
 
     document.getElementById('caja-venta-total').textContent = `$${ventaTotal.toFixed(2)}`;
     document.getElementById('caja-justificado-total').textContent = `$${totalJustificado.toFixed(2)}`;
@@ -970,14 +1034,12 @@
       lblDif.textContent = 'Sobrante en Justificación';
     }
 
-    let facTotalNeto = 0, facTotalHecho = 0, facTotalFalta = 0;
-
     CONFIG.forEach(prod => {
       const venta = ventasPorProducto[prod.id] || 0;
       const credProd = credPorProd[prod.id] || 0;
-      const neto = venta - credProd;
-      const yaFac = parseNum(facturado[prod.id]);
-      const falta = neto - yaFac;
+      const neto = round2(venta - credProd);
+      const yaFac = round2(parseNum(facturado[prod.id]));
+      const falta = round2(neto - yaFac);
 
       document.getElementById(`fac-venta-${prod.id}`).textContent = `$${venta.toFixed(2)}`;
       document.getElementById(`fac-cred-${prod.id}`).textContent = `$${credProd.toFixed(2)}`;
@@ -985,15 +1047,7 @@
       const faltaEl = document.getElementById(`fac-falta-${prod.id}`);
       faltaEl.textContent = `$${falta.toFixed(2)}`;
       faltaEl.style.color = Math.abs(falta) < 0.01 ? '#059669' : (falta > 0 ? '#d97706' : '#dc2626');
-
-      facTotalNeto += neto;
-      facTotalHecho += yaFac;
-      facTotalFalta += falta;
     });
-
-    document.getElementById('fac-total-neto').textContent = `$${facTotalNeto.toFixed(2)}`;
-    document.getElementById('fac-total-hecho').textContent = `$${facTotalHecho.toFixed(2)}`;
-    document.getElementById('fac-total-falta').textContent = `$${facTotalFalta.toFixed(2)}`;
   }
 
   window.togglePrecios = function() {
