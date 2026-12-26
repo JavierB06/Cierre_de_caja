@@ -680,25 +680,22 @@
     return isNaN(num) ? 0 : num;
   }
 
-  // Función de redondeo exacto con tu regla:
-  // < 5: mantiene | > 5: sube | == 5: revisa los decimales siguientes (> 0 sube, si son ceros mantiene)
+  // Función de redondeo exacto:
+  // Solo evalúa el siguiente decimal (para dinero, solo el 3.er decimal):
+  // 0, 1, 2, 3, 4 o 5 -> se mantiene igual | 6, 7, 8 o 9 -> sube +1
   function redondearRegla(num, decimales = 2) {
     const signo = num < 0 ? -1 : 1;
     const abs = Math.abs(num);
-    // Usamos 10 decimales de texto para evitar errores internos de punto flotante de JS
     const str = abs.toFixed(10);
     const partes = str.split('.');
     const entero = partes[0];
     const frac = partes[1] || '';
 
     const digitoCorte = parseInt(frac[decimales] || '0', 10);
-    const resto = frac.slice(decimales + 1);
-    const tieneResto = /[1-9]/.test(resto);
-
     const factor = Math.pow(10, decimales);
     let base = Math.floor(parseFloat(entero + '.' + frac.slice(0, decimales)) * factor + 0.0001);
 
-    if (digitoCorte > 5 || (digitoCorte === 5 && tieneResto)) {
+    if (digitoCorte > 5) {
       base += 1;
     }
 
