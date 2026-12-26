@@ -770,12 +770,16 @@
     CONFIG.forEach(prod => {
       let filas = '';
       for (let i = 1; i <= prod.cantidad; i++) {
+        const esDiesel12 = (prod.id === 'diesel' && (i === 1 || i === 2));
+        const placeholder = esDiesel12 ? '0.00' : '0.000';
+        const galCero = esDiesel12 ? '0.00' : '0.000';
+
         filas += `
           <tr id="row-${prod.id}-${i}">
             <td><strong>${prod.nombre} #${i}</strong></td>
-            <td><input type="text" inputmode="decimal" class="num-input" placeholder="0.000" id="ant-${prod.id}-${i}" oninput="calcularTodo()"></td>
-            <td><input type="text" inputmode="decimal" class="num-input" placeholder="0.000" id="act-${prod.id}-${i}" oninput="calcularTodo()"></td>
-            <td class="num" id="gal-${prod.id}-${i}">0.000</td>
+            <td><input type="text" inputmode="decimal" class="num-input" placeholder="${placeholder}" id="ant-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td><input type="text" inputmode="decimal" class="num-input" placeholder="${placeholder}" id="act-${prod.id}-${i}" oninput="calcularTodo()"></td>
+            <td class="num" id="gal-${prod.id}-${i}">${galCero}</td>
             <td class="num" id="usd-${prod.id}-${i}">$0.00</td>
           </tr>
         `;
@@ -897,7 +901,8 @@
         const galMostrar = gal > 0 ? gal : 0;
         const usd = round2(galMostrar * precio);
 
-        document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(3);
+        const decimales = (prod.id === 'diesel' && (i === 1 || i === 2)) ? 2 : 3;
+        document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(decimales);
         document.getElementById(`usd-${prod.id}-${i}`).textContent = `$${usd.toFixed(2)}`;
 
         subGal += galMostrar;
