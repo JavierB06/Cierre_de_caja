@@ -680,8 +680,33 @@
     return isNaN(num) ? 0 : num;
   }
 
+  // Función de redondeo exacto con tu regla:
+  // < 5: mantiene | > 5: sube | == 5: revisa los decimales siguientes (> 0 sube, si son ceros mantiene)
+  function redondearRegla(num, decimales = 2) {
+    const signo = num < 0 ? -1 : 1;
+    const abs = Math.abs(num);
+    // Usamos 10 decimales de texto para evitar errores internos de punto flotante de JS
+    const str = abs.toFixed(10);
+    const partes = str.split('.');
+    const entero = partes[0];
+    const frac = partes[1] || '';
+
+    const digitoCorte = parseInt(frac[decimales] || '0', 10);
+    const resto = frac.slice(decimales + 1);
+    const tieneResto = /[1-9]/.test(resto);
+
+    const factor = Math.pow(10, decimales);
+    let base = Math.floor(parseFloat(entero + '.' + frac.slice(0, decimales)) * factor + 0.0001);
+
+    if (digitoCorte > 5 || (digitoCorte === 5 && tieneResto)) {
+      base += 1;
+    }
+
+    return (signo * base) / factor;
+  }
+
   function round2(n) {
-    return Math.round((n + Number.EPSILON) * 100) / 100;
+    return redondearRegla(n, 2);
   }
 
   window.formatearCreditoInput = function(i, campo, inputEl) {
@@ -690,7 +715,7 @@
     const item = cajaData.creditos[i];
     if (!item) return;
     const dec = (item.modo || 'usd') === 'gal' ? 3 : 2;
-    const formateado = parseNum(raw).toFixed(dec);
+    const formateado = redondearRegla(parseNum(raw), dec).toFixed(dec);
     inputEl.value = formateado;
     cajaData.creditos[i][campo] = formateado;
     window.actualizarTotalFila(i);
@@ -898,10 +923,11 @@
         if (actVal.trim() !== '' && antVal.trim() !== '' && gal < 0) row.classList.add('error-row');
         else row.classList.remove('error-row');
 
-        const galMostrar = gal > 0 ? gal : 0;
+        const galMostrarRaw = gal > 0 ? gal : 0;
+        const decimales = (prod.id === 'diesel' && (i === 1 || i === 2)) ? 2 : 3;
+        const galMostrar = redondearRegla(galMostrarRaw, decimales);
         const usd = round2(galMostrar * precio);
 
-        const decimales = (prod.id === 'diesel' && (i === 1 || i === 2)) ? 2 : 3;
         document.getElementById(`gal-${prod.id}-${i}`).textContent = galMostrar.toFixed(decimales);
         document.getElementById(`usd-${prod.id}-${i}`).textContent = `$${usd.toFixed(2)}`;
 
@@ -910,7 +936,7 @@
       }
 
       subUsd = round2(subUsd);
-      document.getElementById(`sub-gal-${prod.id}`).textContent = `${subGal.toFixed(3)} gal`;
+      document.getElementById(`sub-gal-${prod.id}`).textContent = `${redondearRegla(subGal, 3).toFixed(3)} gal`;
       document.getElementById(`sub-usd-${prod.id}`).textContent = `$${subUsd.toFixed(2)}`;
 
       ventasPorProducto[prod.id] = subUsd;
@@ -919,7 +945,7 @@
     });
 
     totalGenUsd = round2(totalGenUsd);
-    document.getElementById('total-general-gal').textContent = `${totalGenGal.toFixed(3)} gal`;
+    document.getElementById('total-general-gal').textContent = `${redondearRegla(totalGenGal, 3).toFixed(3)} gal`;
     document.getElementById('total-general-usd').textContent = `$${totalGenUsd.toFixed(2)}`;
 
     cajaData.creditos.forEach((_, idx) => window.actualizarTotalFila(idx));
@@ -998,7 +1024,7 @@
 
     const el = document.getElementById(`cred-total-fila-${i}`);
     if (el) {
-      el.innerHTML = `${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}$${totalUsd.toFixed(2)}`;
+      el.innerHTML = `${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${redondearRegla(totalGal, 3).toFixed(3)} gal</div>` : ''}$${totalUsd.toFixed(2)}`;
     }
   };
 
@@ -1051,7 +1077,7 @@
             <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'ecopais',this)"></td>
             <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'super',this)"></td>
             <td class="num" id="cred-total-fila-${i}">
-              ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${totalGal.toFixed(3)} gal</div>` : ''}
+              ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${redondearRegla(totalGal, 3).toFixed(3)} gal</div>` : ''}
               $${totalUsd.toFixed(2)}
             </td>
             <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('creditos',${i})">✕</button></td>
