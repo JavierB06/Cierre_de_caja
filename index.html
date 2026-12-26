@@ -10,25 +10,26 @@
       --card: #ffffff;
       --text: #1e293b;
       --muted: #475569;
-      --border: #cbd5e1;
+      --border: #94a3b8;
+      --border-soft: #cbd5e1;
       /* Colores representativos suaves y oscuros */
       --diesel: #92400e;
       --diesel-accent: #b45309;
       --diesel-bg: #fef3c7;
       --diesel-soft: #fffbeb;
-      --diesel-border: #fcd34d;
+      --diesel-border: #f59e0b;
 
       --ecopais: #065f46;
       --ecopais-accent: #047857;
       --ecopais-bg: #d1fae5;
       --ecopais-soft: #ecfdf5;
-      --ecopais-border: #6ee7b7;
+      --ecopais-border: #34d399;
 
       --super: #1e40af;
       --super-accent: #1d4ed8;
       --super-bg: #dbeafe;
       --super-soft: #eff6ff;
-      --super-border: #93c5fd;
+      --super-border: #60a5fa;
 
       --primary: #1e293b;
       --primary-soft: #334155;
@@ -68,7 +69,7 @@
     .date-box { display: flex; align-items: center; gap: 10px; }
     input[type="date"], input[type="number"], input[type="text"], select {
       padding: 9px 11px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-soft);
       border-radius: 8px;
       font-size: 0.96rem;
       color: var(--text);
@@ -159,44 +160,52 @@
     .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; font-weight: 700; }
     .price-card input { width: 90px; font-weight: 700; text-align: right; background: #fff; }
 
-    /* Secciones */
+    /* Secciones (borde más grueso y visible) */
     .fuel-section {
       background: var(--card);
       border-radius: 16px;
       padding: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       box-shadow: 0 2px 10px rgba(15,23,42,0.05);
-      border: 1.5px solid #e2e8f0;
+      border: 2px solid var(--border-soft);
     }
 
     /* Estilos de tabla diferenciada por combustible en Lecturas */
-    .fuel-section.prod-diesel { border-top: 5px solid var(--diesel-accent); border-color: var(--diesel-border); }
-    .fuel-section.prod-ecopais { border-top: 5px solid var(--ecopais-accent); border-color: var(--ecopais-border); }
-    .fuel-section.prod-super { border-top: 5px solid var(--super-accent); border-color: var(--super-border); }
+    .fuel-section.prod-diesel { border: 2px solid var(--diesel-border); border-top: 6px solid var(--diesel-accent); }
+    .fuel-section.prod-ecopais { border: 2px solid var(--ecopais-border); border-top: 6px solid var(--ecopais-accent); }
+    .fuel-section.prod-super { border: 2px solid var(--super-border); border-top: 6px solid var(--super-accent); }
 
-    .fuel-section.prod-diesel .section-header { border-bottom-color: var(--diesel-border); }
-    .fuel-section.prod-ecopais .section-header { border-bottom-color: var(--ecopais-border); }
-    .fuel-section.prod-super .section-header { border-bottom-color: var(--super-border); }
+    .fuel-section.prod-diesel .section-header { border-bottom: 2.5px solid var(--diesel-border); }
+    .fuel-section.prod-ecopais .section-header { border-bottom: 2.5px solid var(--ecopais-border); }
+    .fuel-section.prod-super .section-header { border-bottom: 2.5px solid var(--super-border); }
 
     .fuel-section.prod-diesel .section-title { color: var(--diesel); }
     .fuel-section.prod-ecopais .section-title { color: var(--ecopais); }
     .fuel-section.prod-super .section-title { color: var(--super); }
 
-    .fuel-section.prod-diesel thead th { background: var(--diesel-bg); color: var(--diesel); }
-    .fuel-section.prod-ecopais thead th { background: var(--ecopais-bg); color: var(--ecopais); }
-    .fuel-section.prod-super thead th { background: var(--super-bg); color: var(--super); }
+    .fuel-section.prod-diesel thead th { background: var(--diesel-bg); color: var(--diesel); border-bottom: 2px solid var(--diesel-border); }
+    .fuel-section.prod-ecopais thead th { background: var(--ecopais-bg); color: var(--ecopais); border-bottom: 2px solid var(--ecopais-border); }
+    .fuel-section.prod-super thead th { background: var(--super-bg); color: var(--super); border-bottom: 2px solid var(--super-border); }
+
+    .fuel-section.prod-diesel .table-wrap { border: 2px solid var(--diesel-border); }
+    .fuel-section.prod-ecopais .table-wrap { border: 2px solid var(--ecopais-border); }
+    .fuel-section.prod-super .table-wrap { border: 2px solid var(--super-border); }
 
     .fuel-section.prod-diesel tbody tr:not(.subtotal-row):nth-child(even) { background: var(--diesel-soft); }
     .fuel-section.prod-ecopais tbody tr:not(.subtotal-row):nth-child(even) { background: var(--ecopais-soft); }
     .fuel-section.prod-super tbody tr:not(.subtotal-row):nth-child(even) { background: var(--super-soft); }
 
-    .fuel-section.prod-diesel .subtotal-row td { background: var(--diesel-bg); color: var(--diesel); border-top: 2px solid var(--diesel-accent); }
-    .fuel-section.prod-ecopais .subtotal-row td { background: var(--ecopais-bg); color: var(--ecopais); border-top: 2px solid var(--ecopais-accent); }
-    .fuel-section.prod-super .subtotal-row td { background: var(--super-bg); color: var(--super); border-top: 2px solid var(--super-accent); }
+    .fuel-section.prod-diesel td { border-top: 2px solid #fde68a; }
+    .fuel-section.prod-ecopais td { border-top: 2px solid #a7f3d0; }
+    .fuel-section.prod-super td { border-top: 2px solid #bfdbfe; }
 
-    .fuel-section.prod-diesel .price-pill { background: var(--diesel-bg); color: var(--diesel); border: 1px solid var(--diesel-border); }
-    .fuel-section.prod-ecopais .price-pill { background: var(--ecopais-bg); color: var(--ecopais); border: 1px solid var(--ecopais-border); }
-    .fuel-section.prod-super .price-pill { background: var(--super-bg); color: var(--super); border: 1px solid var(--super-border); }
+    .fuel-section.prod-diesel .subtotal-row td { background: var(--diesel-bg); color: var(--diesel); border-top: 3px solid var(--diesel-accent); }
+    .fuel-section.prod-ecopais .subtotal-row td { background: var(--ecopais-bg); color: var(--ecopais); border-top: 3px solid var(--ecopais-accent); }
+    .fuel-section.prod-super .subtotal-row td { background: var(--super-bg); color: var(--super); border-top: 3px solid var(--super-accent); }
+
+    .fuel-section.prod-diesel .price-pill { background: var(--diesel-bg); color: var(--diesel); border: 1.5px solid var(--diesel-border); }
+    .fuel-section.prod-ecopais .price-pill { background: var(--ecopais-bg); color: var(--ecopais); border: 1.5px solid var(--ecopais-border); }
+    .fuel-section.prod-super .price-pill { background: var(--super-bg); color: var(--super); border: 1.5px solid var(--super-border); }
 
     .price-pill {
       padding: 5px 12px;
@@ -213,7 +222,7 @@
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 2px solid #f1f5f9;
+      border-bottom: 2.5px solid var(--border-soft);
     }
     .section-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .section-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -228,8 +237,8 @@
       margin-top: 12px;
       padding: 14px 18px;
       background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-left: 5px solid #334155;
+      border: 2px solid var(--border-soft);
+      border-left: 6px solid #334155;
       border-radius: 12px;
       display: flex;
       justify-content: space-between;
@@ -251,11 +260,25 @@
       letter-spacing: -0.01em;
     }
 
-    /* Tabla */
-    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e2e8f0; }
+    /* Tabla (líneas divisorias más gruesas y visibles) */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 2px solid var(--border-soft); }
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 11px 12px; letter-spacing: 0.03em; background: #f8fafc; }
-    td { padding: 10px 12px; border-top: 1px solid #e2e8f0; vertical-align: middle; font-size: 0.96rem; }
+    th {
+      text-align: left;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 11px 12px;
+      letter-spacing: 0.03em;
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border-soft);
+    }
+    td {
+      padding: 10px 12px;
+      border-top: 2px solid var(--border-soft);
+      vertical-align: middle;
+      font-size: 0.96rem;
+    }
     td input[type="number"], td input.num-input { width: 122px; text-align: right; }
     td input[type="text"]:not(.num-input) { width: 100%; min-width: 170px; }
     .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -263,7 +286,7 @@
       background: #f8fafc;
       font-weight: 700;
       font-size: 1rem;
-      border-top: 2px solid var(--border);
+      border-top: 3px solid var(--border);
     }
     .error-row input { border-color: #dc2626; background: #fef2f2; }
     .empty-msg { text-align: center; color: var(--muted); padding: 16px; font-size: 0.94rem; }
@@ -300,7 +323,8 @@
       background: var(--card);
       border-radius: 16px;
       padding: 20px;
-      border-top: 5px solid var(--border);
+      border: 2px solid var(--border-soft);
+      border-top: 6px solid var(--border);
       box-shadow: 0 2px 10px rgba(15,23,42,0.04);
     }
     .billing-card.diesel { border-top-color: var(--diesel-accent); }
@@ -311,7 +335,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
+      border-bottom: 1.5px dashed var(--border-soft);
       font-size: 0.98rem;
     }
     .billing-row.total {
@@ -343,7 +367,7 @@
     @media print {
       body { background: #fff; padding: 0; }
       .toolbar, .tabs, .no-print, .section-actions button, .sync-badge { display: none !important; }
-      .fuel-section, header, .billing-card, .cascade-bar { box-shadow: none; border: 1px solid #cbd5e1; }
+      .fuel-section, header, .billing-card, .cascade-bar { box-shadow: none; border: 2px solid #94a3b8; }
       input, select { border: none !important; background: transparent !important; padding: 2px !important; }
     }
   </style>
