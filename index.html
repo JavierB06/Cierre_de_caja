@@ -11,12 +11,25 @@
       --text: #1e293b;
       --muted: #475569;
       --border: #cbd5e1;
-      --diesel: #b45309;
-      --diesel-bg: #fffbeb;
-      --ecopais: #047857;
-      --ecopais-bg: #ecfdf5;
-      --super: #1d4ed8;
-      --super-bg: #eff6ff;
+      /* Colores representativos suaves y oscuros */
+      --diesel: #92400e;
+      --diesel-accent: #b45309;
+      --diesel-bg: #fef3c7;
+      --diesel-soft: #fffbeb;
+      --diesel-border: #fcd34d;
+
+      --ecopais: #065f46;
+      --ecopais-accent: #047857;
+      --ecopais-bg: #d1fae5;
+      --ecopais-soft: #ecfdf5;
+      --ecopais-border: #6ee7b7;
+
+      --super: #1e40af;
+      --super-accent: #1d4ed8;
+      --super-bg: #dbeafe;
+      --super-soft: #eff6ff;
+      --super-border: #93c5fd;
+
       --primary: #1e293b;
       --primary-soft: #334155;
     }
@@ -133,17 +146,17 @@
       background: var(--card);
       padding: 16px;
       border-radius: 14px;
-      border-left: 5px solid var(--border);
+      border-left: 6px solid var(--border);
       box-shadow: 0 2px 8px rgba(15,23,42,0.03);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .price-card.diesel { border-left-color: var(--diesel); background: var(--diesel-bg); }
-    .price-card.ecopais { border-left-color: var(--ecopais); background: var(--ecopais-bg); }
-    .price-card.super { border-left-color: var(--super); background: var(--super-bg); }
+    .price-card.diesel { border-left-color: var(--diesel-accent); background: var(--diesel-bg); color: var(--diesel); }
+    .price-card.ecopais { border-left-color: var(--ecopais-accent); background: var(--ecopais-bg); color: var(--ecopais); }
+    .price-card.super { border-left-color: var(--super-accent); background: var(--super-bg); color: var(--super); }
     .price-card .label { font-weight: 700; font-size: 1rem; }
-    .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; }
+    .price-card .price-input-wrap { display: flex; align-items: center; gap: 4px; font-weight: 700; }
     .price-card input { width: 90px; font-weight: 700; text-align: right; background: #fff; }
 
     /* Secciones */
@@ -152,8 +165,46 @@
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+      box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+      border: 1.5px solid #e2e8f0;
     }
+
+    /* Estilos de tabla diferenciada por combustible en Lecturas */
+    .fuel-section.prod-diesel { border-top: 5px solid var(--diesel-accent); border-color: var(--diesel-border); }
+    .fuel-section.prod-ecopais { border-top: 5px solid var(--ecopais-accent); border-color: var(--ecopais-border); }
+    .fuel-section.prod-super { border-top: 5px solid var(--super-accent); border-color: var(--super-border); }
+
+    .fuel-section.prod-diesel .section-header { border-bottom-color: var(--diesel-border); }
+    .fuel-section.prod-ecopais .section-header { border-bottom-color: var(--ecopais-border); }
+    .fuel-section.prod-super .section-header { border-bottom-color: var(--super-border); }
+
+    .fuel-section.prod-diesel .section-title { color: var(--diesel); }
+    .fuel-section.prod-ecopais .section-title { color: var(--ecopais); }
+    .fuel-section.prod-super .section-title { color: var(--super); }
+
+    .fuel-section.prod-diesel thead th { background: var(--diesel-bg); color: var(--diesel); }
+    .fuel-section.prod-ecopais thead th { background: var(--ecopais-bg); color: var(--ecopais); }
+    .fuel-section.prod-super thead th { background: var(--super-bg); color: var(--super); }
+
+    .fuel-section.prod-diesel tbody tr:not(.subtotal-row):nth-child(even) { background: var(--diesel-soft); }
+    .fuel-section.prod-ecopais tbody tr:not(.subtotal-row):nth-child(even) { background: var(--ecopais-soft); }
+    .fuel-section.prod-super tbody tr:not(.subtotal-row):nth-child(even) { background: var(--super-soft); }
+
+    .fuel-section.prod-diesel .subtotal-row td { background: var(--diesel-bg); color: var(--diesel); border-top: 2px solid var(--diesel-accent); }
+    .fuel-section.prod-ecopais .subtotal-row td { background: var(--ecopais-bg); color: var(--ecopais); border-top: 2px solid var(--ecopais-accent); }
+    .fuel-section.prod-super .subtotal-row td { background: var(--super-bg); color: var(--super); border-top: 2px solid var(--super-accent); }
+
+    .fuel-section.prod-diesel .price-pill { background: var(--diesel-bg); color: var(--diesel); border: 1px solid var(--diesel-border); }
+    .fuel-section.prod-ecopais .price-pill { background: var(--ecopais-bg); color: var(--ecopais); border: 1px solid var(--ecopais-border); }
+    .fuel-section.prod-super .price-pill { background: var(--super-bg); color: var(--super); border: 1px solid var(--super-border); }
+
+    .price-pill {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -164,12 +215,12 @@
       padding-bottom: 10px;
       border-bottom: 2px solid #f1f5f9;
     }
-    .section-title { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .section-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .section-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge { font-size: 0.82rem; padding: 4px 11px; border-radius: 20px; font-weight: 600; color: #fff; }
-    .badge.diesel { background: var(--diesel); }
-    .badge.ecopais { background: var(--ecopais); }
-    .badge.super { background: var(--super); }
+    .badge { font-size: 0.8rem; padding: 4px 11px; border-radius: 20px; font-weight: 600; color: #fff; }
+    .badge.diesel { background: var(--diesel-accent); }
+    .badge.ecopais { background: var(--ecopais-accent); }
+    .badge.super { background: var(--super-accent); }
     .badge.slate { background: #334155; }
 
     /* Barra de saldo en cascada debajo de cada tabla */
@@ -201,10 +252,10 @@
     }
 
     /* Tabla */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e2e8f0; }
     table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 9px 10px; letter-spacing: 0.02em; }
-    td { padding: 9px 10px; border-top: 1px solid #f1f5f9; vertical-align: middle; font-size: 0.96rem; }
+    th { text-align: left; font-size: 0.82rem; text-transform: uppercase; color: var(--muted); padding: 11px 12px; letter-spacing: 0.03em; background: #f8fafc; }
+    td { padding: 10px 12px; border-top: 1px solid #e2e8f0; vertical-align: middle; font-size: 0.96rem; }
     td input[type="number"], td input.num-input { width: 122px; text-align: right; }
     td input[type="text"]:not(.num-input) { width: 100%; min-width: 170px; }
     .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -252,9 +303,9 @@
       border-top: 5px solid var(--border);
       box-shadow: 0 2px 10px rgba(15,23,42,0.04);
     }
-    .billing-card.diesel { border-top-color: var(--diesel); }
-    .billing-card.ecopais { border-top-color: var(--ecopais); }
-    .billing-card.super { border-top-color: var(--super); }
+    .billing-card.diesel { border-top-color: var(--diesel-accent); }
+    .billing-card.ecopais { border-top-color: var(--ecopais-accent); }
+    .billing-card.super { border-top-color: var(--super-accent); }
     .billing-row {
       display: flex;
       justify-content: space-between;
@@ -329,7 +380,6 @@
       <button class="btn btn-success" onclick="guardarDatos(true)">💾 Guardar Datos</button>
       <button class="btn btn-warning" onclick="pasarDiaSiguiente()">🔄 Pasar Actuales → Anteriores</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
-      <button class="btn btn-danger" onclick="limpiarLecturas()">🗑️ Limpiar Actuales</button>
     </div>
 
     <div class="prices-bar">
@@ -409,7 +459,7 @@
         <span class="val" id="total-creditos-bar">$0.00</span>
       </div>
       <div class="cascade-bar">
-        <span>Total Venta ⛔ Créditos</span>
+        <span>Total Venta - Créditos</span>
         <span class="val" id="saldo-tras-creditos">$0.00</span>
       </div>
     </section>
@@ -456,7 +506,7 @@
         </table>
       </div>
       <div class="cascade-bar">
-        <span>Total ⛔ Transferencias y Tarjetas</span>
+        <span>Total - Transferencias y Tarjetas</span>
         <span class="val" id="saldo-tras-tt">$0.00</span>
       </div>
     </section>
@@ -483,7 +533,7 @@
         </table>
       </div>
       <div class="cascade-bar">
-        <span>Total ⛔ Depósitos al Banco</span>
+        <span>Total - Depósitos al Banco</span>
         <span class="val" id="saldo-tras-depositos">$0.00</span>
       </div>
     </section>
@@ -510,7 +560,7 @@
         </table>
       </div>
       <div class="cascade-bar">
-        <span>Total ⛔ Cruces</span>
+        <span>Total - Cruces</span>
         <span class="val" id="saldo-tras-otros">$0.00</span>
       </div>
     </section>
@@ -522,11 +572,11 @@
         <div class="value" id="caja-venta-total">$0.00</div>
       </div>
       <div class="summary-card">
-        <div class="title">Total Justificado(Créditos)</div>
+        <div class="title">Total Justificado</div>
         <div class="value" id="caja-justificado-total">$0.00</div>
       </div>
       <div class="summary-card amber" id="card-diferencia">
-        <div class="title" id="lbl-diferencia">Total en Efectivo</div>
+        <div class="title" id="lbl-diferencia">Efectivo / Falta Justificar</div>
         <div class="value" id="caja-diferencia">$0.00</div>
       </div>
     </div>
@@ -708,10 +758,10 @@
       }
 
       contenedor.innerHTML += `
-        <section class="fuel-section">
+        <section class="fuel-section prod-${prod.id}">
           <div class="section-header">
             <div class="section-title">${prod.nombre} <span class="badge ${prod.id}">${prod.cantidad} ${prod.cantidad === 1 ? 'Surtidor' : 'Surtidores'}</span></div>
-            <div class="num" id="badge-price-${prod.id}">Precio: $0.000</div>
+            <div class="num price-pill" id="badge-price-${prod.id}">Precio: $0.000</div>
           </div>
           <div class="table-wrap">
             <table>
@@ -1135,17 +1185,6 @@
     renderTodasListas();
     calcularTodo();
     mostrarAviso('Nuevo día listo: lecturas pasadas y valores limpiados');
-  };
-
-  window.limpiarLecturas = function() {
-    if (!confirm('¿Borrar todas las lecturas actuales?')) return;
-    CONFIG.forEach(prod => {
-      for (let i = 1; i <= prod.cantidad; i++) {
-        document.getElementById(`act-${prod.id}-${i}`).value = '';
-      }
-    });
-    calcularTodo();
-    mostrarAviso('Lecturas actuales limpiadas');
   };
 
   function construirPayload() {
