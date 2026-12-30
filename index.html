@@ -214,6 +214,19 @@
       font-weight: 700;
     }
 
+    /* Columnas coloreadas por producto en Cierre de Caja (Créditos) */
+    th.col-diesel { background: var(--diesel-bg) !important; color: var(--diesel) !important; border-bottom: 2px solid var(--diesel-border) !important; }
+    th.col-ecopais { background: var(--ecopais-bg) !important; color: var(--ecopais) !important; border-bottom: 2px solid var(--ecopais-border) !important; }
+    th.col-super { background: var(--super-bg) !important; color: var(--super) !important; border-bottom: 2px solid var(--super-border) !important; }
+
+    td.col-diesel { background: var(--diesel-soft); border-left: 1.5px solid #fde68a; border-right: 1.5px solid #fde68a; }
+    td.col-ecopais { background: var(--ecopais-soft); border-left: 1.5px solid #a7f3d0; border-right: 1.5px solid #a7f3d0; }
+    td.col-super { background: var(--super-soft); border-left: 1.5px solid #bfdbfe; border-right: 1.5px solid #bfdbfe; }
+
+    td.col-diesel input { border-color: var(--diesel-border); }
+    td.col-ecopais input { border-color: var(--ecopais-border); }
+    td.col-super input { border-color: var(--super-border); }
+
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -468,9 +481,9 @@
             <tr>
               <th>Institución / Cliente</th>
               <th style="width:95px; text-align:center">Modo</th>
-              <th style="text-align:right; color: var(--diesel);">Diésel</th>
-              <th style="text-align:right; color: var(--ecopais);">Ecopaís</th>
-              <th style="text-align:right; color: var(--super);">Súper</th>
+              <th class="col-diesel" style="text-align:right">Diésel</th>
+              <th class="col-ecopais" style="text-align:right">Ecopaís</th>
+              <th class="col-super" style="text-align:right">Súper</th>
               <th style="text-align:right">Total ($)</th>
               <th class="no-print" style="width:60px; text-align:center">Acción</th>
             </tr>
@@ -680,9 +693,9 @@
     return isNaN(num) ? 0 : num;
   }
 
-  // Función de redondeo exacto:
-  // Solo evalúa el siguiente decimal (para dinero, solo el 3.er decimal):
-  // 0, 1, 2, 3, 4 o 5 -> se mantiene igual | 6, 7, 8 o 9 -> sube +1
+  // Función de redondeo estándar:
+  // Si el siguiente decimal es 5, 6, 7, 8 o 9 -> sube +1
+  // Si es 0, 1, 2, 3 o 4 -> se mantiene igual
   function redondearRegla(num, decimales = 2) {
     const signo = num < 0 ? -1 : 1;
     const abs = Math.abs(num);
@@ -695,7 +708,7 @@
     const factor = Math.pow(10, decimales);
     let base = Math.floor(parseFloat(entero + '.' + frac.slice(0, decimales)) * factor + 0.0001);
 
-    if (digitoCorte > 5) {
+    if (digitoCorte >= 5) {
       base += 1;
     }
 
@@ -1070,9 +1083,9 @@
                 <option value="gal" ${esGal ? 'selected' : ''}>gal</option>
               </select>
             </td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'diesel',this)"></td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'ecopais',this)"></td>
-            <td style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'super',this)"></td>
+            <td class="col-diesel" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'diesel',this)"></td>
+            <td class="col-ecopais" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'ecopais',this)"></td>
+            <td class="col-super" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'super',this)"></td>
             <td class="num" id="cred-total-fila-${i}">
               ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${redondearRegla(totalGal, 3).toFixed(3)} gal</div>` : ''}
               $${totalUsd.toFixed(2)}
