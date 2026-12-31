@@ -719,10 +719,12 @@
     return redondearRegla(n, 2);
   }
 
-  // Calcula el valor exacto en USD (con todos sus decimales) para sumar primero y redondear solo al final
-  function calcCreditoUsdExacto(valRaw, esGal, precio) {
+  // Calcula y redondea cada institución/combustible individualmente
+  function calcCreditoUsd(valRaw, esGal, precio) {
     const num = parseNum(valRaw);
-    return esGal ? (num * precio) : num;
+    if (!esGal) return round2(num);
+    const galExacto = redondearRegla(num, 3);
+    return round2(galExacto * precio);
   }
 
   window.formatearCreditoInput = function(i, campo, inputEl) {
@@ -1023,18 +1025,17 @@
     const item = cajaData.creditos[i];
     if (!item) return;
     const esGal = (item.modo || 'usd') === 'gal';
-    const dVal = parseNum(item.diesel);
-    const eVal = parseNum(item.ecopais);
-    const sVal = parseNum(item.super);
+    const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
+    const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
+    const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
 
     const pD = parseNum(document.getElementById('precio-diesel').value);
     const pE = parseNum(document.getElementById('precio-ecopais').value);
     const pS = parseNum(document.getElementById('precio-super').value);
 
-    // Suma exacta con todos los decimales y redondea solo al final
-    const dUsd = calcCreditoUsdExacto(item.diesel, esGal, pD);
-    const eUsd = calcCreditoUsdExacto(item.ecopais, esGal, pE);
-    const sUsd = calcCreditoUsdExacto(item.super, esGal, pS);
+    const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
+    const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
+    const sUsd = calcCreditoUsd(item.super, esGal, pS);
 
     const totalUsd = round2(dUsd + eUsd + sUsd);
     const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -1070,14 +1071,13 @@
         const esGal = modo === 'gal';
         const ph = esGal ? '0.000 gal' : '0.00';
 
-        const dVal = parseNum(item.diesel);
-        const eVal = parseNum(item.ecopais);
-        const sVal = parseNum(item.super);
+        const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
+        const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
+        const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
 
-        // Suma exacta con todos los decimales y redondea solo al final
-        const dUsd = calcCreditoUsdExacto(item.diesel, esGal, pD);
-        const eUsd = calcCreditoUsdExacto(item.ecopais, esGal, pE);
-        const sUsd = calcCreditoUsdExacto(item.super, esGal, pS);
+        const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
+        const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
+        const sUsd = calcCreditoUsd(item.super, esGal, pS);
 
         const totalUsd = round2(dUsd + eUsd + sUsd);
         const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -1129,22 +1129,14 @@
     const pE = parseNum(document.getElementById('precio-ecopais').value);
     const pS = parseNum(document.getElementById('precio-super').value);
 
-    // Acumula todos los valores exactos de créditos con todos sus decimales
-    const credExacto = { diesel: 0, ecopais: 0, super: 0 };
+    const credPorProd = { diesel: 0, ecopais: 0, super: 0 };
     cajaData.creditos.forEach(c => {
       const esGal = (c.modo || 'usd') === 'gal';
-      credExacto.diesel += calcCreditoUsdExacto(c.diesel, esGal, pD);
-      credExacto.ecopais += calcCreditoUsdExacto(c.ecopais, esGal, pE);
-      credExacto.super += calcCreditoUsdExacto(c.super, esGal, pS);
+      credPorProd.diesel = round2(credPorProd.diesel + calcCreditoUsd(c.diesel, esGal, pD));
+      credPorProd.ecopais = round2(credPorProd.ecopais + calcCreditoUsd(c.ecopais, esGal, pE));
+      credPorProd.super = round2(credPorProd.super + calcCreditoUsd(c.super, esGal, pS));
     });
-
-    // Redondea una sola vez al final
-    const credPorProd = {
-      diesel: round2(credExacto.diesel),
-      ecopais: round2(credExacto.ecopais),
-      super: round2(credExacto.super)
-    };
-    const totCreditos = round2(credExacto.diesel + credExacto.ecopais + credExacto.super);
+    const totCreditos = round2(credPorProd.diesel + credPorProd.ecopais + credPorProd.super);
 
     const ttCantTotal = (parseInt(ttData.tarjCant) || 0) + (parseInt(ttData.transfCant) || 0);
     const totTarjetas = round2(parseNum(ttData.tarjValor) + parseNum(ttData.transfValor));
