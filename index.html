@@ -719,6 +719,15 @@
     return redondearRegla(n, 2);
   }
 
+  // Función auxiliar para calcular el valor en USD de un crédito usando la misma regla que Lecturas
+  function calcCreditoUsd(valRaw, esGal, precio) {
+    const num = parseNum(valRaw);
+    if (!esGal) return round2(num);
+    // Primero redondea los galones a 3 decimales y luego convierte a USD con round2
+    const galExacto = redondearRegla(num, 3);
+    return round2(galExacto * precio);
+  }
+
   window.formatearCreditoInput = function(i, campo, inputEl) {
     const raw = inputEl.value.trim();
     if (raw === '') return;
@@ -1017,17 +1026,17 @@
     const item = cajaData.creditos[i];
     if (!item) return;
     const esGal = (item.modo || 'usd') === 'gal';
-    const dVal = parseNum(item.diesel);
-    const eVal = parseNum(item.ecopais);
-    const sVal = parseNum(item.super);
+    const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
+    const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
+    const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
 
     const pD = parseNum(document.getElementById('precio-diesel').value);
     const pE = parseNum(document.getElementById('precio-ecopais').value);
     const pS = parseNum(document.getElementById('precio-super').value);
 
-    const dUsd = esGal ? round2(dVal * pD) : round2(dVal);
-    const eUsd = esGal ? round2(eVal * pE) : round2(eVal);
-    const sUsd = esGal ? round2(sVal * pS) : round2(sVal);
+    const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
+    const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
+    const sUsd = calcCreditoUsd(item.super, esGal, pS);
 
     const totalUsd = round2(dUsd + eUsd + sUsd);
     const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -1063,13 +1072,13 @@
         const esGal = modo === 'gal';
         const ph = esGal ? '0.000 gal' : '0.00';
 
-        const dVal = parseNum(item.diesel);
-        const eVal = parseNum(item.ecopais);
-        const sVal = parseNum(item.super);
+        const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
+        const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
+        const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
 
-        const dUsd = esGal ? round2(dVal * pD) : round2(dVal);
-        const eUsd = esGal ? round2(eVal * pE) : round2(eVal);
-        const sUsd = esGal ? round2(sVal * pS) : round2(sVal);
+        const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
+        const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
+        const sUsd = calcCreditoUsd(item.super, esGal, pS);
 
         const totalUsd = round2(dUsd + eUsd + sUsd);
         const totalGal = esGal ? (dVal + eVal + sVal) : 0;
@@ -1124,12 +1133,9 @@
     const credPorProd = { diesel: 0, ecopais: 0, super: 0 };
     cajaData.creditos.forEach(c => {
       const esGal = (c.modo || 'usd') === 'gal';
-      const d = parseNum(c.diesel);
-      const e = parseNum(c.ecopais);
-      const s = parseNum(c.super);
-      credPorProd.diesel = round2(credPorProd.diesel + (esGal ? round2(d * pD) : round2(d)));
-      credPorProd.ecopais = round2(credPorProd.ecopais + (esGal ? round2(e * pE) : round2(e)));
-      credPorProd.super = round2(credPorProd.super + (esGal ? round2(s * pS) : round2(s)));
+      credPorProd.diesel = round2(credPorProd.diesel + calcCreditoUsd(c.diesel, esGal, pD));
+      credPorProd.ecopais = round2(credPorProd.ecopais + calcCreditoUsd(c.ecopais, esGal, pE));
+      credPorProd.super = round2(credPorProd.super + calcCreditoUsd(c.super, esGal, pS));
     });
     const totCreditos = round2(credPorProd.diesel + credPorProd.ecopais + credPorProd.super);
 
