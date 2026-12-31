@@ -466,7 +466,7 @@
       <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
     </div>
 
-    <!-- Créditos a Instituciones (Modo $ USD predeterminado / gal opcional) -->
+    <!-- Créditos a Instituciones (Solo $ USD con decimales libres + columna Galones) -->
     <section class="fuel-section">
       <div class="section-header">
         <div class="section-title">🏢 Créditos a Instituciones <span class="badge slate" id="badge-creditos">$0.00</span></div>
@@ -480,10 +480,10 @@
           <thead>
             <tr>
               <th>Institución / Cliente</th>
-              <th style="width:95px; text-align:center">Modo</th>
-              <th class="col-diesel" style="text-align:right">Diésel</th>
-              <th class="col-ecopais" style="text-align:right">Ecopaís</th>
-              <th class="col-super" style="text-align:right">Súper</th>
+              <th class="col-diesel" style="text-align:right">Diésel ($)</th>
+              <th class="col-ecopais" style="text-align:right">Ecopaís ($)</th>
+              <th class="col-super" style="text-align:right">Súper ($)</th>
+              <th style="text-align:right">Galones</th>
               <th style="text-align:right">Total ($)</th>
               <th class="no-print" style="width:60px; text-align:center">Acción</th>
             </tr>
@@ -718,28 +718,6 @@
   function round2(n) {
     return redondearRegla(n, 2);
   }
-
-  // Calcula y redondea cada institución/combustible individualmente
-  function calcCreditoUsd(valRaw, esGal, precio) {
-    const num = parseNum(valRaw);
-    if (!esGal) return round2(num);
-    const galExacto = redondearRegla(num, 3);
-    return round2(galExacto * precio);
-  }
-
-  window.formatearCreditoInput = function(i, campo, inputEl) {
-    const raw = inputEl.value.trim();
-    if (raw === '') return;
-    const item = cajaData.creditos[i];
-    if (!item) return;
-    const dec = (item.modo || 'usd') === 'gal' ? 3 : 2;
-    const formateado = redondearRegla(parseNum(raw), dec).toFixed(dec);
-    inputEl.value = formateado;
-    cajaData.creditos[i][campo] = formateado;
-    window.actualizarTotalFila(i);
-    calcularCajaYFacturacion();
-    guardarDatos(false);
-  };
 
   window.formatearMonedaTT = function(campo, inputEl) {
     const raw = inputEl.value.trim();
@@ -991,7 +969,7 @@
       return;
     }
     if (seccion === 'creditos') {
-      cajaData.creditos.push({ institucion: '', modo: 'usd', diesel: '', ecopais: '', super: '' });
+      cajaData.creditos.push({ institucion: '', diesel: '', ecopais: '', super: '' });
     }
     if (seccion === 'depositos') cajaData.depositos.push({ detalle: '', valor: '' });
     if (seccion === 'otros') cajaData.otros.push({ motivo: '', valor: '' });
@@ -1014,36 +992,25 @@
     guardarDatos(false);
   };
 
-  window.cambiarModoCredito = function(i, nuevoModo) {
-    cajaData.creditos[i].modo = nuevoModo;
-    renderLista('creditos');
-    calcularCajaYFacturacion();
-    guardarDatos(false);
-  };
-
   window.actualizarTotalFila = function(i) {
     const item = cajaData.creditos[i];
     if (!item) return;
-    const esGal = (item.modo || 'usd') === 'gal';
-    const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
-    const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
-    const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
+
+    const dUsd = parseNum(item.diesel);
+    const eUsd = parseNum(item.ecopais);
+    const sUsd = parseNum(item.super);
 
     const pD = parseNum(document.getElementById('precio-diesel').value);
     const pE = parseNum(document.getElementById('precio-ecopais').value);
     const pS = parseNum(document.getElementById('precio-super').value);
 
-    const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
-    const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
-    const sUsd = calcCreditoUsd(item.super, esGal, pS);
-
+    const galTotal = (pD > 0 ? dUsd / pD : 0) + (pE > 0 ? eUsd / pE : 0) + (pS > 0 ? sUsd / pS : 0);
     const totalUsd = round2(dUsd + eUsd + sUsd);
-    const totalGal = esGal ? (dVal + eVal + sVal) : 0;
 
-    const el = document.getElementById(`cred-total-fila-${i}`);
-    if (el) {
-      el.innerHTML = `${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${redondearRegla(totalGal, 3).toFixed(3)} gal</div>` : ''}$${totalUsd.toFixed(2)}`;
-    }
+    const elGal = document.getElementById(`cred-gal-fila-${i}`);
+    const elTot = document.getElementById(`cred-total-fila-${i}`);
+    if (elGal) elGal.textContent = `${redondearRegla(galTotal, 3).toFixed(3)} gal`;
+    if (elTot) elTot.textContent = `$${totalUsd.toFixed(2)}`;
   };
 
   function renderTodasListas() {
@@ -1067,37 +1034,21 @@
 
     tbody.innerHTML = items.map((item, i) => {
       if (seccion === 'creditos') {
-        const modo = item.modo || 'usd';
-        const esGal = modo === 'gal';
-        const ph = esGal ? '0.000 gal' : '0.00';
+        const dUsd = parseNum(item.diesel);
+        const eUsd = parseNum(item.ecopais);
+        const sUsd = parseNum(item.super);
 
-        const dVal = esGal ? redondearRegla(parseNum(item.diesel), 3) : parseNum(item.diesel);
-        const eVal = esGal ? redondearRegla(parseNum(item.ecopais), 3) : parseNum(item.ecopais);
-        const sVal = esGal ? redondearRegla(parseNum(item.super), 3) : parseNum(item.super);
-
-        const dUsd = calcCreditoUsd(item.diesel, esGal, pD);
-        const eUsd = calcCreditoUsd(item.ecopais, esGal, pE);
-        const sUsd = calcCreditoUsd(item.super, esGal, pS);
-
+        const galTotal = (pD > 0 ? dUsd / pD : 0) + (pE > 0 ? eUsd / pE : 0) + (pS > 0 ? sUsd / pS : 0);
         const totalUsd = round2(dUsd + eUsd + sUsd);
-        const totalGal = esGal ? (dVal + eVal + sVal) : 0;
 
         return `
           <tr>
             <td><input type="text" ${dis} placeholder="Ej: Municipio / Policía" value="${escapar(item.institucion)}" oninput="actualizarCampo('creditos',${i},'institucion',this.value)"></td>
-            <td style="text-align:center">
-              <select ${dis} onchange="cambiarModoCredito(${i}, this.value)">
-                <option value="usd" ${!esGal ? 'selected' : ''}>$ USD</option>
-                <option value="gal" ${esGal ? 'selected' : ''}>gal</option>
-              </select>
-            </td>
-            <td class="col-diesel" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'diesel',this)"></td>
-            <td class="col-ecopais" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'ecopais',this)"></td>
-            <td class="col-super" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:100px" placeholder="${ph}" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})" onblur="formatearCreditoInput(${i},'super',this)"></td>
-            <td class="num" id="cred-total-fila-${i}">
-              ${esGal ? `<div style="font-size:0.75rem; color:var(--muted)">${redondearRegla(totalGal, 3).toFixed(3)} gal</div>` : ''}
-              $${totalUsd.toFixed(2)}
-            </td>
+            <td class="col-diesel" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:115px" placeholder="0.00" value="${escapar(item.diesel)}" oninput="actualizarCampo('creditos',${i},'diesel',this.value); actualizarTotalFila(${i})"></td>
+            <td class="col-ecopais" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:115px" placeholder="0.00" value="${escapar(item.ecopais)}" oninput="actualizarCampo('creditos',${i},'ecopais',this.value); actualizarTotalFila(${i})"></td>
+            <td class="col-super" style="text-align:right"><input type="text" inputmode="decimal" class="num-input" style="width:115px" placeholder="0.00" value="${escapar(item.super)}" oninput="actualizarCampo('creditos',${i},'super',this.value); actualizarTotalFila(${i})"></td>
+            <td class="num" style="color:var(--muted)" id="cred-gal-fila-${i}">${redondearRegla(galTotal, 3).toFixed(3)} gal</td>
+            <td class="num" id="cred-total-fila-${i}">$${totalUsd.toFixed(2)}</td>
             <td class="no-print" style="text-align:center"><button class="btn btn-sm btn-danger" ${dis} onclick="eliminarFila('creditos',${i})">✕</button></td>
           </tr>`;
       }
@@ -1125,18 +1076,18 @@
   function calcularCajaYFacturacion() {
     const sum = arr => round2(arr.reduce((acc, x) => acc + parseNum(x.valor), 0));
 
-    const pD = parseNum(document.getElementById('precio-diesel').value);
-    const pE = parseNum(document.getElementById('precio-ecopais').value);
-    const pS = parseNum(document.getElementById('precio-super').value);
-
-    const credPorProd = { diesel: 0, ecopais: 0, super: 0 };
+    const credPorProdRaw = { diesel: 0, ecopais: 0, super: 0 };
     cajaData.creditos.forEach(c => {
-      const esGal = (c.modo || 'usd') === 'gal';
-      credPorProd.diesel = round2(credPorProd.diesel + calcCreditoUsd(c.diesel, esGal, pD));
-      credPorProd.ecopais = round2(credPorProd.ecopais + calcCreditoUsd(c.ecopais, esGal, pE));
-      credPorProd.super = round2(credPorProd.super + calcCreditoUsd(c.super, esGal, pS));
+      credPorProdRaw.diesel += parseNum(c.diesel);
+      credPorProdRaw.ecopais += parseNum(c.ecopais);
+      credPorProdRaw.super += parseNum(c.super);
     });
-    const totCreditos = round2(credPorProd.diesel + credPorProd.ecopais + credPorProd.super);
+    const credPorProd = {
+      diesel: round2(credPorProdRaw.diesel),
+      ecopais: round2(credPorProdRaw.ecopais),
+      super: round2(credPorProdRaw.super)
+    };
+    const totCreditos = round2(credPorProdRaw.diesel + credPorProdRaw.ecopais + credPorProdRaw.super);
 
     const ttCantTotal = (parseInt(ttData.tarjCant) || 0) + (parseInt(ttData.transfCant) || 0);
     const totTarjetas = round2(parseNum(ttData.tarjValor) + parseNum(ttData.transfValor));
@@ -1229,7 +1180,6 @@
 
     cajaData.creditos = cajaData.creditos.map(c => ({
       institucion: c.institucion || '',
-      modo: c.modo || 'usd',
       diesel: '',
       ecopais: '',
       super: ''
@@ -1335,7 +1285,6 @@
         if ('diesel' in c || 'ecopais' in c || 'super' in c) {
           return {
             institucion: c.institucion || '',
-            modo: c.modo || 'usd',
             diesel: c.diesel || '',
             ecopais: c.ecopais || '',
             super: c.super || ''
@@ -1343,7 +1292,6 @@
         }
         return {
           institucion: c.institucion || '',
-          modo: 'usd',
           diesel: c.producto === 'diesel' ? (c.valor || '') : '',
           ecopais: c.producto === 'ecopais' ? (c.valor || '') : '',
           super: c.producto === 'super' ? (c.valor || '') : ''
